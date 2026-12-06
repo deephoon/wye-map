@@ -1,5 +1,7 @@
 # wye-map
 
+> **English summary** — wye-map is a Claude Code / Codex skill that turns a folder of project documents (meeting notes, proposals, requirement specs, status reports) into an **evidence-linked knowledge map**. Every node and judgment carries a quote that is checked character-by-character against the source, so claims not in the documents are rejected. It flags cross-document inconsistencies, traces each problem through `symptom → metric → current decision → data → requirement → goal`, and outputs an offline interactive map, a summary, and a stakeholder question sheet. Runs locally (Python 3.9+, standard library only), handles Korean and English sources, and ships a general profile plus a manufacturing-AI profile. MIT licensed.
+
 프로젝트 자료를 읽어 **원문 근거가 연결된 지식 맵**을 만들고, 이를 바탕으로 문제를 구조적으로 분석하는 Claude Code · Codex 스킬입니다.
 
 회의록, 사업계획서, 제안서, 요구사항 정의서, 주간·월간 보고서가 쌓인 폴더를 지정하면 목표·문제·현행 업무·데이터·요구사항 간의 관계를 정리합니다. 이어서 문서 간 불일치와 확인이 필요한 항목을 찾아 공유용 요약과 확인 질문지로 정리합니다. 별도 서버나 계정 없이 로컬 PC에서 동작합니다.
