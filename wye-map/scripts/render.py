@@ -1,7 +1,7 @@
 """map.json + check.json → 사람이 보는 결과물. AI를 쓰지 않음.
 
 - 결과는 작업 폴더의 보이는 폴더 Wye/에 씀(재료 .wye/와 나눔)
-- Wye/맵.html: 오프라인 한 장. 문제 고리 보드·연결(계층 레인)·목록·정합성 보기와 항목 상세(근거 원문)
+- Wye/맵.html: 오프라인 한 장. 문제(고리와 근거 원문·분석 글)·물어볼 것·어긋난 값(검사 결과)·전체 지도·찾기
 - 정합성: check.json(맵 검사)·map.json conflicts(자료 간 불일치)·verify(결과 문서 인용·판정 규칙)를 함께 보임
 - Wye/위키/: 개요 1쪽 + 계층 7쪽. 항목마다 절 하나
 - Wye/요약.md: 보낼 수 있는 한 장 — 결론·막힌 곳(분석 한 장 판정·조건)·자료 간 불일치·담당별 확인. 새 문장 없이 맵·분석에서 조립
@@ -37,11 +37,12 @@ def load(wye: Path) -> dict:
     checked = json.loads((wye / "check.json").read_text(encoding="utf-8"))
     sources = json.loads((wye / "sources.json").read_text(encoding="utf-8"))["files"]
     doc_path = {f["doc"]: rel for rel, f in sources.items()}
-    pages = {}
+    pages, rows = {}, []
     seg_file = wye / "segments.jsonl"
     for line in seg_file.read_text(encoding="utf-8").splitlines() if seg_file.exists() else []:
         row = json.loads(line)
         pages[row["id"]] = row.get("page")
+        rows.append(row)
     held = checked.get("held", {})
     asked: dict[str, int] = {}
     for q in checked.get("questions", []):
@@ -79,15 +80,36 @@ def load(wye: Path) -> dict:
     for folder in FOLDERS:
         for path in sorted((out / folder).glob("*.md")):
             result = verify_file(path, segments, data, onto["problem_chain"])
-            documents.append({**result, "path": f"{folder}/{path.name}", "name": path.stem})
+            documents.append({**result, "path": f"{folder}/{path.name}", "name": path.stem, "text": path.read_text(encoding="utf-8")})
+    quoted = {item.get("segmentId") for owner in (*entities, *relations) for item in owner["evidence"]}
+    quoted |= {item.get("segmentId") for c in conflicts for item in c["claims"]}
     return {"brief": data.get("brief", ""), "title": data.get("title") or wye.parent.name,
             "verdictTitle": profile["analysis"]["verdictTitle"],
             "language": profile.get("language") if profile.get("language") in TEXT else "ko",
             "chains": chains, "conflicts": conflicts, "documents": documents,
+            "segments": around(rows, quoted), "docs": {doc: Path(rel).stem for doc, rel in doc_path.items()},
+            "propNames": {name: {p["id"]: p["ko"] for p in kind.get("properties", [])} for name, kind in onto["entity_types"].items()},
             "checkErrors": checked.get("errors", []), "warnings": checked.get("warnings", []),
             "layers": layers, "entities": entities, "relations": relations,
             "questions": checked.get("questions", []), "ok": checked.get("ok", False),
             "errors": len(checked.get("errors", []))}
+
+
+def around(rows: list[dict], wanted: set) -> dict[str, list[str]]:
+    """인용이 든 조각마다 [앞 조각, 그 조각, 뒤 조각] 글. 화면에서 인용 앞뒤를 함께 읽으려는 것.
+
+    앞뒤는 160자까지. 다른 문서이거나 뒤 조각이 다음 절 제목이면 빈칸.
+    """
+    clean = lambda text: re.sub(r"^#+\s*", "", text.strip())
+    found = {}
+    for i, row in enumerate(rows):
+        if row["id"] not in wanted:
+            continue
+        near = lambda j: rows[j]["text"] if 0 <= j < len(rows) and rows[j]["doc"] == row["doc"] else ""
+        before, after = clean(near(i - 1)), "" if near(i + 1).startswith("#") else clean(near(i + 1))
+        found[row["id"]] = ["…" + before[-160:] if len(before) > 160 else before, clean(row["text"]),
+                            after[:160] + "…" if len(after) > 160 else after]
+    return found
 
 
 def cite(item: dict) -> str:
@@ -99,8 +121,10 @@ def cite(item: dict) -> str:
 def wiki(bundle: dict, out: Path) -> int:
     """위키 Markdown 쓰기. 쓴 쪽 수를 돌려줌."""
     out.mkdir(exist_ok=True)
+    # 지난번에 만든 쪽만 지움(index.md, 1-goal.md 꼴). 사람이 넣은 문서는 그대로 둠
     for old in out.glob("*.md"):
-        old.unlink()
+        if re.fullmatch(r"index\.md|\d-[a-z_]+\.md", old.name):
+            old.unlink()
     by_id = {e["id"]: e for e in bundle["entities"]}
     index = [f"# {bundle['title']}", "", bundle["brief"], "",
              f"항목 {len(bundle['entities'])} · 관계 {len(bundle['relations'])} · "
@@ -196,19 +220,19 @@ def question_rows(bundle: dict, out: Path) -> list[dict]:
     t = TEXT[bundle["language"]]
     by_id = {e["id"]: e for e in bundle["entities"]}
     rows = [{"who": q["askWho"] or "미정", "question": q["text"], "source": t["srcGap"], "about": by_id.get(q["entityId"], {}).get("title", ""),
-             "id": q["entityId"]} for q in bundle["questions"]]
+             "id": q["entityId"], "kind": "gap"} for q in bundle["questions"]]
     for c in bundle["conflicts"]:
         if c.get("ask"):
             who, question = who_of(c["ask"])
             rows.append({"who": who, "question": question, "source": f"{t['srcConflict']} · {c.get('topic', '')}",
-                         "about": ", ".join(by_id[i]["title"] for i in c.get("entityIds", []) if i in by_id), "id": c.get("id", "")})
+                         "about": ", ".join(by_id[i]["title"] for i in c.get("entityIds", []) if i in by_id), "id": c.get("id", ""), "kind": "conflict"})
     for d in bundle["documents"]:
         if not d.get("problemId"):
             continue
         text = (out / d["path"]).read_text(encoding="utf-8")
         for line in section_lines(text, "다음 확인"):
             who, question = who_of(line)
-            rows.append({"who": who, "question": question, "source": f"{t['srcAnalysis']} · {d['name']}", "about": d["name"], "id": d["problemId"]})
+            rows.append({"who": who, "question": question, "source": f"{t['srcAnalysis']} · {d['name']}", "about": d["name"], "id": d["problemId"], "kind": "analysis"})
     for r in rows:
         if r["who"] == "미정":
             r["who"] = t["tbd"]
@@ -281,9 +305,10 @@ def main() -> int:
     out = wye.parent / "Wye"
     out.mkdir(exist_ok=True)
     rows = question_rows(bundle, out)
-    bundle["questionCount"] = len(rows)
+    bundle.update(asks=rows, nobody=TEXT[bundle["language"]]["tbd"], internal=INTERNAL)
     bundle["files"] = {"summary": TEXT[bundle["language"]]["summary"], "sheet": TEXT[bundle["language"]]["sheet"]}
-    payload = json.dumps(bundle, ensure_ascii=False).replace("</", "<\\/")
+    # 원문에 <script>나 <!-- 가 있어도 화면이 깨지지 않게 꺾쇠를 모두 바꿈
+    payload = json.dumps(bundle, ensure_ascii=False).replace("<", "\\u003c")
     page = TEMPLATE.read_text(encoding="utf-8")
     page = page.replace("__TITLE__", html.escape(bundle["title"])).replace("__DATA__", payload)
     (out / "맵.html").write_text(page, encoding="utf-8")

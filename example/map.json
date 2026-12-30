@@ -1,0 +1,900 @@
+{
+ "title": "가온시립도서관 열람실 예약 개편",
+ "brief": "예약은 찼는데 자리는 비어 있는 도서관 열람실을, 온 사람이 앉을 수 있게 바꾸는 사업. 화면을 보여 주려고 지어낸 예시입니다.",
+ "entities": [
+  {
+   "id": "P1",
+   "type": "Project",
+   "title": "열람실 예약 개편",
+   "importance": 4,
+   "definition": "도서관 열람실의 좌석 예약 방식을 바꾸는 사업.",
+   "summary": "3월에 요구사항을 확정하고 9월 시험 기간 전에 시작한다.",
+   "evidence": [
+    {
+     "doc": "D003",
+     "quote": "자리를 맡아 두고 오지 않는 예약을 줄여, 도서관에 온 사람이 앉을 수 있게 한다."
+    }
+   ]
+  },
+  {
+   "id": "G1",
+   "type": "Goal",
+   "title": "온 사람이 앉을 수 있게",
+   "importance": 5,
+   "definition": "도서관에 온 사람이 자리를 찾지 못하고 돌아가지 않는 상태.",
+   "whyItMatters": "예약 숫자가 아니라 실제로 앉은 사람이 늘어야 사업이 성공한 것이다.",
+   "properties": {
+    "targetWindow": "9월 2학기 시험 기간 전"
+   },
+   "evidence": [
+    {
+     "doc": "D003",
+     "quote": "자리를 맡아 두고 오지 않는 예약을 줄여, 도서관에 온 사람이 앉을 수 있게 한다."
+    }
+   ]
+  },
+  {
+   "id": "K1",
+   "type": "KPI",
+   "title": "좌석 이용률",
+   "importance": 5,
+   "definition": "전체 좌석 가운데 실제로 사람이 앉은 비율.",
+   "summary": "지금 58%, 목표는 75%다.",
+   "whatIsMissing": "전체 시간으로 볼지, 붐비는 시간만 볼지 정하지 못했다.",
+   "whyItMatters": "집계 시간이 달라지면 같은 열람실도 다른 숫자가 나와 성과를 비교할 수 없다.",
+   "nextAction": "열람팀과 집계 시간을 먼저 정한다.",
+   "properties": {
+    "currentValue": "58%",
+    "targetValue": "75%"
+   },
+   "evidence": [
+    {
+     "doc": "D003",
+     "quote": "열람실 좌석 이용률을 58%에서 75%로 올리는 것이 목표다."
+    }
+   ]
+  },
+  {
+   "id": "S1",
+   "type": "Scope",
+   "title": "중앙관 2 · 3층 열람실",
+   "importance": 3,
+   "definition": "이번에 바꾸는 열람실.",
+   "summary": "계획서는 320석, 2차 회의는 296석이다.",
+   "properties": {
+    "included": "중앙관 2층 · 3층 열람실",
+    "excluded": "어린이실, 노트북 전용석"
+   },
+   "evidence": [
+    {
+     "doc": "D003",
+     "quote": "중앙관 2층과 3층 열람실의 320석을 대상으로 한다."
+    }
+   ]
+  },
+  {
+   "id": "A1",
+   "type": "Stakeholder",
+   "title": "열람팀",
+   "importance": 3,
+   "definition": "열람실 좌석과 안내 데스크를 맡은 팀.",
+   "properties": {
+    "role": "열람실 운영"
+   },
+   "evidence": [
+    {
+     "doc": "D001",
+     "quote": "자리에 앉았는지를 이용자가 직접 확인하는 방법이 필요하다고 열람팀이 요청했다."
+    }
+   ]
+  },
+  {
+   "id": "A2",
+   "type": "Stakeholder",
+   "title": "전산팀",
+   "importance": 2,
+   "definition": "예약 시스템과 출입문 기록을 맡은 팀.",
+   "properties": {
+    "role": "시스템 · 기록 관리"
+   },
+   "evidence": [
+    {
+     "doc": "D001",
+     "quote": "출입문 기록은 전산팀이 갖고 있지만, 어느 좌석에 앉았는지는 남지 않는다."
+    }
+   ]
+  },
+  {
+   "id": "W1",
+   "type": "Process",
+   "title": "좌석 예약",
+   "importance": 3,
+   "definition": "이용자가 앉을 자리를 미리 잡는 일.",
+   "evidence": [
+    {
+     "doc": "D003",
+     "quote": "이용자는 도서관 홈페이지에서 하루 전부터 좌석을 예약한다."
+    }
+   ]
+  },
+  {
+   "id": "W2",
+   "type": "Process",
+   "title": "빈자리 확인",
+   "importance": 3,
+   "definition": "예약된 자리에 사람이 앉아 있는지 보는 일.",
+   "evidence": [
+    {
+     "doc": "D003",
+     "quote": "사서는 두 시간마다 열람실을 돌며 빈자리를 눈으로 센다."
+    }
+   ]
+  },
+  {
+   "id": "C1",
+   "type": "CurrentPractice",
+   "title": "사서 눈으로 세기",
+   "importance": 4,
+   "definition": "사서가 열람실을 돌며 빈자리를 세는 방식.",
+   "summary": "두 시간마다 한 번 세고, 적은 종이는 한 달 뒤 버린다.",
+   "whyItMatters": "두 시간 사이에 생긴 빈자리는 아무도 모른다.",
+   "whatIsMissing": "하루 중 언제 가장 많이 비는지 알 수 없다.",
+   "evidence": [
+    {
+     "doc": "D003",
+     "quote": "사서는 두 시간마다 열람실을 돌며 빈자리를 눈으로 센다."
+    },
+    {
+     "doc": "D001",
+     "quote": "빈자리를 센 숫자는 종이에 적어 두고 한 달 뒤에 버린다."
+    }
+   ]
+  },
+  {
+   "id": "C2",
+   "type": "CurrentPractice",
+   "title": "늦으면 자동 취소",
+   "importance": 4,
+   "aliases": [
+    "자동 취소"
+   ],
+   "definition": "정한 시간 안에 오지 않은 예약을 지우는 방식.",
+   "summary": "계획서는 30분인데 이용자는 20분으로 안다.",
+   "whyItMatters": "출입문만 지나면 온 것으로 보아, 자리에 앉지 않아도 예약이 남는다.",
+   "nextAction": "예약 시스템의 실제 설정값을 확인한다.",
+   "evidence": [
+    {
+     "doc": "D003",
+     "quote": "예약하고 30분 안에 오지 않으면 자동으로 취소된다."
+    }
+   ]
+  },
+  {
+   "id": "C3",
+   "type": "CurrentPractice",
+   "title": "데스크 대리 예약",
+   "importance": 3,
+   "definition": "혼자 예약하지 못한 이용자를 안내 데스크가 돕는 방식.",
+   "evidence": [
+    {
+     "doc": "D004",
+     "quote": "홈페이지에서 회원 번호를 넣는 화면을 넘기지 못해 매번 안내 데스크에 부탁한다고 했다."
+    }
+   ]
+  },
+  {
+   "id": "O1",
+   "type": "Observation",
+   "title": "예약석 서너 자리가 빔",
+   "importance": 5,
+   "definition": "예약된 좌석 열 자리 중 서너 자리에 사람이 없는 모습.",
+   "whatWeKnow": "열람팀이 열 자리 중 서너 자리라고 말했다.",
+   "whatIsMissing": "세어 본 기록이 아니라 느낌으로 말한 숫자다.",
+   "evidence": [
+    {
+     "doc": "D001",
+     "quote": "예약은 다 찼는데 막상 올라가 보면 열 자리 중 서너 자리가 비어 있다고 열람팀이 말했다."
+    }
+   ]
+  },
+  {
+   "id": "O2",
+   "type": "Observation",
+   "title": "문 열기 전 예약 마감",
+   "importance": 4,
+   "definition": "시험 기간에 도서관이 열리기도 전에 좌석이 모두 예약되는 모습.",
+   "properties": {
+    "condition": "시험 기간"
+   },
+   "evidence": [
+    {
+     "doc": "D001",
+     "quote": "시험 기간에는 문을 열기도 전에 예약이 끝나서, 온 사람이 계단에 앉아 기다린다."
+    }
+   ]
+  },
+  {
+   "id": "O3",
+   "type": "Observation",
+   "title": "가방만 놓인 자리",
+   "importance": 3,
+   "definition": "짐만 있고 사람이 두세 시간 돌아오지 않는 자리.",
+   "evidence": [
+    {
+     "doc": "D004",
+     "quote": "가방만 놓고 두세 시간씩 안 오는 자리가 제일 화나요."
+    }
+   ]
+  },
+  {
+   "id": "O4",
+   "type": "Observation",
+   "title": "회원 번호 화면에서 멈춤",
+   "importance": 3,
+   "definition": "60대 이용자가 예약 첫 화면을 넘기지 못하는 모습.",
+   "evidence": [
+    {
+     "doc": "D004",
+     "quote": "홈페이지에서 회원 번호를 넣는 화면을 넘기지 못해 매번 안내 데스크에 부탁한다고 했다."
+    }
+   ]
+  },
+  {
+   "id": "B1",
+   "type": "Problem",
+   "title": "예약하고 오지 않는 자리",
+   "importance": 5,
+   "definition": "예약은 되어 있는데 사람이 앉지 않아 쓰지 못하는 좌석.",
+   "summary": "예약한 사람이 앉았는지 확인하는 기록이 없다.",
+   "whyItMatters": "빈자리가 있어도 온 사람이 앉지 못한다.",
+   "whatIsMissing": "실제로 앉은 시간을 남긴 기록이 없다.",
+   "nextAction": "예약 기록과 출입문 기록부터 이어 본다.",
+   "evidence": [
+    {
+     "doc": "D001",
+     "quote": "예약은 다 찼는데 막상 올라가 보면 열 자리 중 서너 자리가 비어 있다고 열람팀이 말했다."
+    }
+   ]
+  },
+  {
+   "id": "B2",
+   "type": "Problem",
+   "title": "시험 기간 좌석 부족",
+   "importance": 4,
+   "definition": "시험 기간에 앉으려는 사람이 좌석보다 많은 상태.",
+   "summary": "정말 자리가 모자란지, 오지 않는 예약 탓인지 구분하지 못했다.",
+   "whyItMatters": "원인에 따라 자리를 늘릴지, 예약 규칙을 바꿀지가 달라진다.",
+   "evidence": [
+    {
+     "doc": "D001",
+     "quote": "시험 기간에는 문을 열기도 전에 예약이 끝나서, 온 사람이 계단에 앉아 기다린다."
+    }
+   ]
+  },
+  {
+   "id": "B3",
+   "type": "Problem",
+   "title": "혼자 예약하기 어려움",
+   "importance": 3,
+   "definition": "홈페이지에 익숙하지 않은 이용자가 스스로 예약하지 못하는 상태.",
+   "whatIsMissing": "안내 데스크에 부탁하는 사람이 하루에 몇 명인지 모른다.",
+   "evidence": [
+    {
+     "doc": "D004",
+     "quote": "전화로 예약할 수 있던 때가 더 편했다는 말이 세 번 나왔다."
+    }
+   ]
+  },
+  {
+   "id": "N1",
+   "type": "Requirement",
+   "title": "앉은 사람이 직접 확인",
+   "importance": 5,
+   "definition": "자리에 앉은 이용자가 스스로 앉았다고 알리는 기능.",
+   "summary": "자리마다 붙인 QR 표를 휴대폰으로 찍는 방식을 먼저 시험한다.",
+   "evidence": [
+    {
+     "doc": "D001",
+     "quote": "자리에 앉았는지를 이용자가 직접 확인하는 방법이 필요하다고 열람팀이 요청했다."
+    }
+   ]
+  },
+  {
+   "id": "N2",
+   "type": "Requirement",
+   "title": "빈 예약 바로 넘기기",
+   "importance": 4,
+   "definition": "오지 않은 예약을 기다리는 사람에게 돌리는 기능.",
+   "whatIsMissing": "몇 분을 기다렸다가 넘길지 정하지 못했다.",
+   "evidence": [
+    {
+     "doc": "D001",
+     "quote": "오지 않은 예약은 기다리는 사람에게 바로 넘어가야 한다."
+    }
+   ]
+  },
+  {
+   "id": "N3",
+   "type": "Requirement",
+   "title": "휴대폰 없이 확인",
+   "importance": 3,
+   "definition": "휴대폰이 없는 이용자도 자리를 확인할 수 있는 방법.",
+   "evidence": [
+    {
+     "doc": "D002",
+     "quote": "휴대폰이 없는 이용자는 안내 데스크에서 대신 확인해 주는 방법을 열람팀이 검토하기로 했다."
+    }
+   ]
+  },
+  {
+   "id": "D1",
+   "type": "DataRequirement",
+   "title": "빈자리를 센 종이",
+   "importance": 3,
+   "definition": "사서가 돌며 적은 빈자리 수.",
+   "properties": {
+    "sourceSystem": "종이 기록",
+    "availability": "한 달만 보관"
+   },
+   "evidence": [
+    {
+     "doc": "D001",
+     "quote": "빈자리를 센 숫자는 종이에 적어 두고 한 달 뒤에 버린다."
+    }
+   ]
+  },
+  {
+   "id": "D2",
+   "type": "DataRequirement",
+   "title": "출입문 기록",
+   "importance": 4,
+   "definition": "회원증을 찍고 들어온 시각.",
+   "properties": {
+    "sourceSystem": "출입문 시스템",
+    "joinKey": "회원 번호",
+    "owner": "전산팀"
+   },
+   "whatIsMissing": "어느 좌석에 앉았는지는 남지 않는다.",
+   "evidence": [
+    {
+     "doc": "D001",
+     "quote": "출입문 기록은 전산팀이 갖고 있지만, 어느 좌석에 앉았는지는 남지 않는다."
+    }
+   ]
+  },
+  {
+   "id": "D3",
+   "type": "DataRequirement",
+   "title": "예약 기록",
+   "importance": 4,
+   "definition": "누가 언제 어느 좌석을 예약했는지 남긴 기록.",
+   "properties": {
+    "sourceSystem": "예약 시스템",
+    "joinKey": "회원 번호",
+    "availability": "3년 치 보유"
+   },
+   "evidence": [
+    {
+     "doc": "D001",
+     "quote": "예약 기록은 예약 시스템에 3년 치가 있고, 회원 번호로 출입문 기록과 이을 수 있다고 전산팀이 답했다."
+    }
+   ]
+  },
+  {
+   "id": "D4",
+   "type": "DataRequirement",
+   "title": "좌석 확인 기록",
+   "importance": 4,
+   "definition": "자리에 앉은 시각과 좌석 번호.",
+   "properties": {
+    "sourceSystem": "새로 만들 기능",
+    "availability": "아직 없음"
+   },
+   "evidence": [
+    {
+     "doc": "D002",
+     "quote": "자리마다 QR 표를 붙이고 앉은 사람이 휴대폰으로 찍는 방식을 먼저 시험하기로 했다."
+    }
+   ]
+  },
+  {
+   "id": "Y1",
+   "type": "System",
+   "title": "예약 시스템",
+   "importance": 3,
+   "definition": "좌석 예약을 받고 취소하는 시스템.",
+   "evidence": [
+    {
+     "doc": "D001",
+     "quote": "예약 기록은 예약 시스템에 3년 치가 있고, 회원 번호로 출입문 기록과 이을 수 있다고 전산팀이 답했다."
+    }
+   ]
+  },
+  {
+   "id": "Y2",
+   "type": "System",
+   "title": "출입문 시스템",
+   "importance": 2,
+   "definition": "회원증으로 문을 열고 시각을 남기는 시스템.",
+   "evidence": [
+    {
+     "doc": "D001",
+     "quote": "출입문 기록은 전산팀이 갖고 있지만, 어느 좌석에 앉았는지는 남지 않는다."
+    }
+   ]
+  },
+  {
+   "id": "Q1",
+   "type": "Decision",
+   "title": "카메라는 쓰지 않음",
+   "importance": 4,
+   "definition": "좌석 확인에 영상을 쓰지 않는다는 결정.",
+   "properties": {
+    "rationale": "이용자가 감시받는다고 느낄 수 있음"
+   },
+   "evidence": [
+    {
+     "doc": "D002",
+     "quote": "좌석을 비추는 카메라는 쓰지 않기로 했다."
+    }
+   ]
+  },
+  {
+   "id": "Q2",
+   "type": "Decision",
+   "title": "QR 확인부터 시험",
+   "importance": 4,
+   "definition": "여러 방법 가운데 QR 표를 먼저 써 본다는 결정.",
+   "properties": {
+    "rationale": "카메라 없이 앉은 자리를 알 수 있음"
+   },
+   "evidence": [
+    {
+     "doc": "D002",
+     "quote": "자리마다 QR 표를 붙이고 앉은 사람이 휴대폰으로 찍는 방식을 먼저 시험하기로 했다."
+    }
+   ]
+  },
+  {
+   "id": "L1",
+   "type": "Constraint",
+   "title": "사업비 8천만 원",
+   "importance": 3,
+   "definition": "이번 사업에 쓸 수 있는 돈의 한도.",
+   "evidence": [
+    {
+     "doc": "D003",
+     "quote": "사업비는 부가세를 포함해 8천만 원을 넘을 수 없다."
+    }
+   ]
+  }
+ ],
+ "relations": [
+  {
+   "fromId": "P1",
+   "type": "HAS_GOAL",
+   "toId": "G1",
+   "why": "사업계획서가 정한 목적이다.",
+   "evidence": [
+    {
+     "doc": "D003",
+     "quote": "자리를 맡아 두고 오지 않는 예약을 줄여"
+    }
+   ]
+  },
+  {
+   "fromId": "P1",
+   "type": "HAS_SCOPE",
+   "toId": "S1",
+   "why": "사업계획서가 정한 대상이다.",
+   "evidence": [
+    {
+     "doc": "D003",
+     "quote": "중앙관 2층과 3층 열람실의 320석을 대상으로 한다."
+    }
+   ]
+  },
+  {
+   "fromId": "K1",
+   "type": "MEASURES",
+   "toId": "G1",
+   "why": "앉은 사람이 늘었는지를 이용률로 잰다.",
+   "evidence": [
+    {
+     "doc": "D003",
+     "quote": "열람실 좌석 이용률을 58%에서 75%로 올리는 것이 목표다."
+    }
+   ]
+  },
+  {
+   "fromId": "A1",
+   "type": "PARTICIPATES_IN",
+   "toId": "P1",
+   "why": "회의에 참석해 요구를 냈다.",
+   "evidence": [
+    {
+     "doc": "D001",
+     "quote": "참석: 열람팀 팀장, 열람팀 사서 2명, 전산팀 주무관"
+    }
+   ]
+  },
+  {
+   "fromId": "A2",
+   "type": "PARTICIPATES_IN",
+   "toId": "P1",
+   "why": "회의에 참석해 기록의 위치를 답했다.",
+   "evidence": [
+    {
+     "doc": "D001",
+     "quote": "전산팀 주무관, 수행사 기획자"
+    }
+   ]
+  },
+  {
+   "fromId": "S1",
+   "type": "INCLUDES",
+   "toId": "W1",
+   "why": "이번에 바꾸는 열람실의 예약이다.",
+   "evidence": []
+  },
+  {
+   "fromId": "S1",
+   "type": "INCLUDES",
+   "toId": "W2",
+   "why": "이번에 바꾸는 열람실의 확인 업무다.",
+   "evidence": []
+  },
+  {
+   "fromId": "O1",
+   "type": "INDICATES",
+   "toId": "B1",
+   "why": "예약과 실제로 앉은 사람 수가 다르다는 징후다.",
+   "evidence": [
+    {
+     "doc": "D001",
+     "quote": "예약은 다 찼는데 막상 올라가 보면 열 자리 중 서너 자리가 비어 있다고 열람팀이 말했다."
+    }
+   ]
+  },
+  {
+   "fromId": "O3",
+   "type": "INDICATES",
+   "toId": "B1",
+   "why": "자리를 잡아 두고 쓰지 않는 다른 모습이다.",
+   "evidence": []
+  },
+  {
+   "fromId": "O1",
+   "type": "HURTS",
+   "toId": "K1",
+   "why": "예약된 자리가 비면 이용률이 떨어진다.",
+   "evidence": []
+  },
+  {
+   "fromId": "O3",
+   "type": "HURTS",
+   "toId": "K1",
+   "why": "짐만 있는 자리는 쓰지 않는 자리다.",
+   "evidence": []
+  },
+  {
+   "fromId": "C1",
+   "type": "JUDGES",
+   "toId": "O1",
+   "why": "빈자리 기록은 사서가 돌며 센 숫자뿐이다.",
+   "evidence": [
+    {
+     "doc": "D003",
+     "quote": "사서는 두 시간마다 열람실을 돌며 빈자리를 눈으로 센다."
+    }
+   ]
+  },
+  {
+   "fromId": "C2",
+   "type": "JUDGES",
+   "toId": "O1",
+   "why": "정한 시간 안에 왔는지로 예약을 지울지 정한다.",
+   "evidence": [
+    {
+     "doc": "D003",
+     "quote": "예약하고 30분 안에 오지 않으면 자동으로 취소된다."
+    }
+   ]
+  },
+  {
+   "fromId": "C1",
+   "type": "USES",
+   "toId": "D1",
+   "why": "센 숫자를 종이에 적는다.",
+   "evidence": [
+    {
+     "doc": "D001",
+     "quote": "빈자리를 센 숫자는 종이에 적어 두고 한 달 뒤에 버린다."
+    }
+   ]
+  },
+  {
+   "fromId": "C2",
+   "type": "USES",
+   "toId": "D2",
+   "why": "왔는지를 출입문 기록으로 안다.",
+   "evidence": []
+  },
+  {
+   "fromId": "C2",
+   "type": "CAUSES",
+   "toId": "B1",
+   "why": "출입문만 지나면 온 것으로 보아 자리에 앉지 않아도 예약이 남는다.",
+   "evidence": []
+  },
+  {
+   "fromId": "B1",
+   "type": "BLOCKS",
+   "toId": "G1",
+   "why": "빈자리가 있는데도 온 사람이 앉지 못한다.",
+   "evidence": []
+  },
+  {
+   "fromId": "N1",
+   "type": "ADDRESSES",
+   "toId": "B1",
+   "why": "앉았는지를 알아야 빈 예약을 가려낼 수 있다.",
+   "evidence": [
+    {
+     "doc": "D001",
+     "quote": "자리에 앉았는지를 이용자가 직접 확인하는 방법이 필요하다고 열람팀이 요청했다."
+    }
+   ]
+  },
+  {
+   "fromId": "N2",
+   "type": "ADDRESSES",
+   "toId": "B1",
+   "why": "빈 예약을 다시 쓸 수 있게 한다.",
+   "evidence": [
+    {
+     "doc": "D001",
+     "quote": "오지 않은 예약은 기다리는 사람에게 바로 넘어가야 한다."
+    }
+   ]
+  },
+  {
+   "fromId": "N1",
+   "type": "NEEDS",
+   "toId": "D4",
+   "why": "앉은 시각과 좌석을 남겨야 확인할 수 있다.",
+   "evidence": []
+  },
+  {
+   "fromId": "N2",
+   "type": "NEEDS",
+   "toId": "D3",
+   "why": "누구의 예약인지 알아야 넘길 수 있다.",
+   "evidence": []
+  },
+  {
+   "fromId": "N2",
+   "type": "NEEDS",
+   "toId": "D2",
+   "why": "왔는지를 먼저 알아야 한다.",
+   "evidence": []
+  },
+  {
+   "fromId": "O2",
+   "type": "INDICATES",
+   "toId": "B2",
+   "why": "문을 열기 전에 자리가 모두 찬다.",
+   "evidence": [
+    {
+     "doc": "D001",
+     "quote": "시험 기간에는 문을 열기도 전에 예약이 끝나서, 온 사람이 계단에 앉아 기다린다."
+    }
+   ]
+  },
+  {
+   "fromId": "B2",
+   "type": "BLOCKS",
+   "toId": "G1",
+   "why": "온 사람이 앉을 자리가 없다.",
+   "evidence": [
+    {
+     "doc": "D001",
+     "quote": "시험 기간에는 문을 열기도 전에 예약이 끝나서, 온 사람이 계단에 앉아 기다린다."
+    }
+   ]
+  },
+  {
+   "fromId": "O2",
+   "type": "HURTS",
+   "toId": "K1",
+   "why": "예약만 차고 앉은 사람은 적을 수 있다.",
+   "evidence": []
+  },
+  {
+   "fromId": "N2",
+   "type": "ADDRESSES",
+   "toId": "B2",
+   "why": "오지 않은 예약을 돌리면 앉을 수 있는 사람이 는다.",
+   "evidence": []
+  },
+  {
+   "fromId": "O4",
+   "type": "INDICATES",
+   "toId": "B3",
+   "why": "예약의 첫 화면에서 멈춘다.",
+   "evidence": [
+    {
+     "doc": "D004",
+     "quote": "홈페이지에서 회원 번호를 넣는 화면을 넘기지 못해"
+    }
+   ]
+  },
+  {
+   "fromId": "C3",
+   "type": "JUDGES",
+   "toId": "O4",
+   "why": "안내 데스크가 부탁을 받고서야 어려움을 안다.",
+   "evidence": []
+  },
+  {
+   "fromId": "B3",
+   "type": "BLOCKS",
+   "toId": "G1",
+   "why": "예약하지 못하면 자리가 있어도 앉지 못한다.",
+   "evidence": []
+  },
+  {
+   "fromId": "N3",
+   "type": "ADDRESSES",
+   "toId": "B3",
+   "why": "휴대폰이나 홈페이지 없이도 자리를 쓸 수 있게 한다.",
+   "evidence": []
+  },
+  {
+   "fromId": "D2",
+   "type": "PROVIDED_BY",
+   "toId": "Y2",
+   "why": "출입문에서 남긴다.",
+   "evidence": [
+    {
+     "doc": "D001",
+     "quote": "출입문 기록은 전산팀이 갖고 있지만"
+    }
+   ]
+  },
+  {
+   "fromId": "D3",
+   "type": "PROVIDED_BY",
+   "toId": "Y1",
+   "why": "예약 시스템에 3년 치가 있다.",
+   "evidence": [
+    {
+     "doc": "D001",
+     "quote": "예약 기록은 예약 시스템에 3년 치가 있고"
+    }
+   ]
+  },
+  {
+   "fromId": "Y1",
+   "type": "SUPPORTS",
+   "toId": "W1",
+   "why": "좌석 예약을 받는다.",
+   "evidence": []
+  },
+  {
+   "fromId": "Y2",
+   "type": "SUPPORTS",
+   "toId": "W2",
+   "why": "도서관에 왔는지를 남긴다.",
+   "evidence": []
+  },
+  {
+   "fromId": "C1",
+   "type": "PERFORMED_IN",
+   "toId": "W2",
+   "why": "사서가 빈자리를 확인하는 방식이다.",
+   "evidence": []
+  },
+  {
+   "fromId": "C3",
+   "type": "PERFORMED_IN",
+   "toId": "W1",
+   "why": "안내 데스크가 대신 예약해 준다.",
+   "evidence": []
+  },
+  {
+   "fromId": "A2",
+   "type": "OWNS",
+   "toId": "Y2",
+   "why": "출입문 기록을 갖고 있다.",
+   "evidence": [
+    {
+     "doc": "D001",
+     "quote": "출입문 기록은 전산팀이 갖고 있지만"
+    }
+   ]
+  },
+  {
+   "fromId": "A1",
+   "type": "OWNS",
+   "toId": "N3",
+   "why": "열람팀이 검토하기로 했다.",
+   "evidence": [
+    {
+     "doc": "D002",
+     "quote": "안내 데스크에서 대신 확인해 주는 방법을 열람팀이 검토하기로 했다."
+    }
+   ]
+  },
+  {
+   "fromId": "Q1",
+   "type": "AFFECTS",
+   "toId": "N1",
+   "why": "카메라를 빼면 앉은 사람이 직접 확인하는 방법만 남는다.",
+   "evidence": []
+  },
+  {
+   "fromId": "Q2",
+   "type": "AFFECTS",
+   "toId": "N1",
+   "why": "QR 표로 먼저 시험한다.",
+   "evidence": [
+    {
+     "doc": "D002",
+     "quote": "자리마다 QR 표를 붙이고 앉은 사람이 휴대폰으로 찍는 방식을 먼저 시험하기로 했다."
+    }
+   ]
+  },
+  {
+   "fromId": "L1",
+   "type": "CONSTRAINS",
+   "toId": "N1",
+   "why": "296석에 붙일 표와 개발비가 이 안에 들어가야 한다.",
+   "evidence": []
+  }
+ ],
+ "conflicts": [
+  {
+   "id": "X1",
+   "topic": "대상 좌석 수",
+   "entityIds": [
+    "S1",
+    "K1"
+   ],
+   "claims": [
+    {
+     "value": "320석",
+     "doc": "D003",
+     "quote": "중앙관 2층과 3층 열람실의 320석을 대상으로 한다."
+    },
+    {
+     "value": "296석",
+     "doc": "D002",
+     "quote": "3층 창가 자리를 철거해 지금 쓰는 좌석은 296석이라고 시설 담당이 바로잡았다."
+    }
+   ],
+   "ask": "열람팀: 이용률을 296석으로 다시 계산해도 되는지"
+  },
+  {
+   "id": "X2",
+   "topic": "자동 취소까지 걸리는 시간",
+   "entityIds": [
+    "C2",
+    "N2"
+   ],
+   "claims": [
+    {
+     "value": "30분",
+     "doc": "D003",
+     "quote": "예약하고 30분 안에 오지 않으면 자동으로 취소된다."
+    },
+    {
+     "value": "20분",
+     "doc": "D004",
+     "quote": "예약하고 20분이 지나면 취소된다고 알고 있어서"
+    }
+   ],
+   "ask": "전산팀: 예약 시스템에 실제로 설정된 시간"
+  }
+ ]
+}

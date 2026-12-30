@@ -109,6 +109,60 @@ class Pipeline(unittest.TestCase):
         self.assertIn('"verdict": "조건부 가능"', page)
         self.assertIn('"chains": [{', page)
 
+    def bundle(self):
+        """화면에 넣은 자료 묶음."""
+        page = (self.dir / "Wye" / "맵.html").read_text(encoding="utf-8")
+        return page, json.loads(page.split('<script id="data" type="application/json">')[1].split("</script>")[0])
+
+    def test_screen_gets_context_questions_and_analysis(self):
+        self.problem_map()
+        run("check.py", str(self.wye))
+        self.sheet("근거 없음\n\n- **판정**: 조건부 가능\n- **다음 확인**:\n  - 품질팀은 판정 기준표가 있는지\n")
+        self.assertEqual(run("render.py", str(self.wye))[0], 0)
+        _, data = self.bundle()
+        before, text, after = data["segments"]["D001-S0002"]
+        self.assertEqual(before, "압착 공정 개선 회의")
+        self.assertIn("불량률을 3%에서 1%로", text)
+        self.assertIn("육안으로", after)
+        self.assertIn(("품질팀", "analysis"), [(q["who"], q["kind"]) for q in data["asks"]])
+        self.assertIn("조건부 가능", data["documents"][0]["text"])
+
+    def test_source_text_cannot_break_the_screen(self):
+        text = "압착 공정 개선 <!-- <script> </script> 회의"
+        (self.dir / "회의록.md").write_text(DOC.replace("압착 공정 개선 회의", text), encoding="utf-8")
+        run("convert.py", str(self.dir))
+        self.good_map()
+        data = json.loads((self.wye / "map.json").read_text(encoding="utf-8"))
+        data["entities"][0]["evidence"][0]["quote"] = text
+        (self.wye / "map.json").write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+        run("check.py", str(self.wye))
+        self.assertEqual(run("render.py", str(self.wye))[0], 0)
+        page, data = self.bundle()
+        self.assertEqual(data["segments"]["D001-S0001"][1], text)
+        self.assertNotIn("<!-- <script>", page)
+
+    def test_wiki_keeps_files_people_added(self):
+        self.good_map()
+        run("check.py", str(self.wye))
+        run("render.py", str(self.wye))
+        wiki = self.dir / "Wye" / "위키"
+        (wiki / "회의 메모.md").write_text("사람이 쓴 글", encoding="utf-8")
+        (wiki / "7-decision.md").write_text("지난번에 만든 쪽", encoding="utf-8")
+        run("render.py", str(self.wye))
+        self.assertTrue((wiki / "회의 메모.md").exists())
+        self.assertFalse((wiki / "7-decision.md").exists())
+
+    def test_equipment_question_only_for_manufacturing(self):
+        self.good_map()
+        data = json.loads((self.wye / "map.json").read_text(encoding="utf-8"))
+        data["entities"].append(entity("e9", "Process", "압착 공정", "D001-S0002", "A사 2라인 압착 공정"))
+        (self.wye / "map.json").write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+        for profile, asked in (("general", False), ("manufacturing-ai", True)):
+            run("profiles.py", str(self.wye), "--init", profile)
+            run("check.py", str(self.wye))
+            rules = [g["ruleId"] for g in json.loads((self.wye / "check.json").read_text(encoding="utf-8"))["gaps"]]
+            self.assertEqual("manufacturing.process_without_asset" in rules, asked, profile)
+
     def test_doc_only_citation_gets_segment_id(self):
         self.good_map()
         data = json.loads((self.wye / "map.json").read_text(encoding="utf-8"))

@@ -15,7 +15,7 @@ description: 프로젝트 자료(파일·로컬 폴더·Google Drive 링크의 �
 | 맵 만들기·갱신 | `SKILL/shared/map.md` |
 | 문제 분석·영향 범위·AI 적용 판정 | `SKILL/references/analyze.md` (맵이 없으면 맵부터) |
 | 자료 근거로 답하기·위키 | `SKILL/references/wiki-and-ask.md` |
-| 정합성 확인("맞게 썼는지 봐 줘", 자료끼리 어긋난 곳) | `python3 SKILL/scripts/check.py .wye` → `python3 SKILL/scripts/verify.py .wye` → `render.py` 후 화면의 정합성 보기 |
+| 정합성 확인("맞게 썼는지 봐 줘", 자료끼리 어긋난 곳) | `python3 SKILL/scripts/check.py .wye` → `python3 SKILL/scripts/verify.py .wye` → `render.py` 후 화면의 「어긋난 값」 |
 
 ## 언제나
 - 스크립트는 `SKILL/scripts/`, 공용 문서는 `SKILL/shared/`에 있다. 손으로 대신 만들지 말고 스크립트를 돌린다. 안 보이거나 실패하면 `python3 SKILL/scripts/doctor.py`로 점검하고 결과를 사람에게 보인다.
