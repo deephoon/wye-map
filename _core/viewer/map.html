@@ -23,6 +23,7 @@ ul,ol{padding:0;list-style:none}
 button,input{font:inherit;color:inherit;letter-spacing:inherit}
 button{background:none;border:0;padding:0;text-align:left;cursor:pointer}
 a{color:inherit}
+h2:focus,h3:focus{outline:0}
 :focus-visible{outline:2px solid var(--lit);outline-offset:4px;border-radius:2px}
 [hidden]{display:none!important}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
@@ -33,6 +34,7 @@ a{color:inherit}
 
 header{display:flex;flex-wrap:wrap;align-items:center;gap:4px 36px;padding:18px var(--gutter) 0}
 h1{font-size:16px;font-weight:600;letter-spacing:-.01em;margin-right:auto}
+#brief{flex-basis:100%;order:4;max-width:60em;text-wrap:pretty}
 nav{display:flex;gap:26px}
 nav a{display:inline-flex;align-items:center;min-height:44px;gap:6px;text-decoration:none;color:var(--faint);white-space:nowrap}
 nav a:hover{color:var(--text)}
@@ -93,6 +95,7 @@ h3{font-size:18px;font-weight:600;letter-spacing:-.015em}
 mark{background:var(--mark);color:var(--mark-text);box-decoration-break:clone;-webkit-box-decoration-break:clone}
 .source cite,.md cite{font-style:normal;font-size:14px;color:var(--faint)}
 .source cite{display:block;margin-top:8px}
+.source .lost{text-decoration:line-through;text-decoration-thickness:1px;text-decoration-color:var(--faint)}
 .facts dt{font-size:14px;color:var(--faint)}
 .facts dd{margin:0 0 16px;max-width:36em;text-wrap:pretty}
 .facts dl div{display:flex;gap:16px;justify-content:space-between;border-top:1px solid var(--rule);padding:9px 0;font-size:15px}
@@ -135,7 +138,8 @@ th{font-weight:400;font-size:14px;color:var(--faint);border-top:0;padding-bottom
 
 /* 전체 지도 */
 .sky{position:relative;margin:24px calc(var(--gutter) * -1) 0;height:min(74vh,780px);min-height:420px;border-block:1px solid var(--rule);overflow:hidden}
-.sky svg{display:block;width:100%;height:100%;cursor:grab;touch-action:pan-y}
+/* 아래 52px은 확대 단추 자리. 단추가 별을 가리지 않게 지도와 나눔 */
+.sky svg{display:block;width:100%;height:calc(100% - 52px);cursor:grab;touch-action:pan-y}
 .sky svg:active{cursor:grabbing}
 .sky line{stroke:var(--line);stroke-width:1;vector-effect:non-scaling-stroke}
 .sky line.on{stroke:var(--lit);stroke-width:1.5}
@@ -148,7 +152,7 @@ th{font-weight:400;font-size:14px;color:var(--faint);border-top:0;padding-bottom
 .sky g.dim{opacity:.32}
 .sky g.on circle{fill:var(--lit)}.sky g.on .halo,.sky g:focus-visible .halo{fill:var(--halo);opacity:1}
 .sky g.on text{fill:var(--lit-text);font-weight:600}
-.sky .zoom{position:absolute;right:var(--gutter);bottom:8px;display:flex;gap:22px}
+.sky .zoom{position:absolute;right:var(--gutter);bottom:4px;display:flex;gap:22px}
 .layers{columns:3 260px;column-gap:clamp(28px,5vw,72px);margin-top:36px}
 .layers section{break-inside:avoid;padding-bottom:30px}
 .layers h3{font-size:14px;font-weight:400;color:var(--faint);padding-bottom:4px}
@@ -168,6 +172,7 @@ body.side #item{position:fixed;z-index:5;inset:0 0 0 auto;width:min(480px,100%);
 body.side #item .close{display:flex;margin-left:auto}
 body.side #item .facts{margin-top:28px;border-top:1px solid var(--rule);padding-top:20px}
 @media (max-width:1080px){
+  body.side #item{inset:auto 0 0 0;width:100%;max-height:62vh;border-left:0;border-top:1px solid var(--rule);padding:8px var(--gutter) 40px;box-shadow:0 -20px 60px rgba(0,0,0,.35)}
   .problem{grid-template-columns:minmax(0,1fr);gap:26px}
   .list{display:flex;gap:0 26px;overflow-x:auto;scrollbar-width:none;margin-inline:calc(var(--gutter) * -1);padding-inline:var(--gutter)}
   .list li{flex:none;max-width:15em}
@@ -186,7 +191,6 @@ body.side #item .facts{margin-top:28px;border-top:1px solid var(--rule);padding-
   .two .dot::after{left:20px}
   #item,.who{grid-template-columns:minmax(0,1fr)}
   .who{gap:4px}
-  body.side #item{inset:auto 0 0 0;width:100%;max-height:62vh;border-left:0;border-top:1px solid var(--rule);padding:8px var(--gutter) 40px;box-shadow:0 -20px 60px rgba(0,0,0,.35)}
 }
 @media (prefers-reduced-motion:no-preference){
   .chain path.on{stroke-dasharray:1;stroke-dashoffset:1;animation:draw .7s ease-out forwards}
@@ -201,6 +205,7 @@ body.side #item .facts{margin-top:28px;border-top:1px solid var(--rule);padding-
   <h1>__TITLE__</h1>
   <nav id="nav"></nav>
   <input id="q" type="search" autocomplete="off">
+  <p id="brief" class="small"></p>
 </header>
 <main id="view"></main>
 <footer id="foot"></footer>
@@ -212,10 +217,10 @@ const EN = D.language === 'en';
 document.documentElement.lang = EN ? 'en' : 'ko';
 const T = EN ? {
   problem: 'Problems', ask: 'To ask', differ: 'Conflicts', map: 'Whole map', find: 'Find an item', none: 'Empty', noVerdict: 'Not analysed yet',
-  two: 'Differs by document', evidence: 'Original text', noEvidence: 'No sentence in the sources backs this link',
+  two: 'Differs by document', evidence: 'Original text', noEvidence: 'Interpretation, no sentence behind it', lost: 'Quote not found in this document', held: 'On hold', file: 'Open the analysis file',
   what: 'What it is', here: 'In this project', why: 'Why it matters', known: 'Known', missing: 'Unknown', next: 'Next step', linked: 'Linked to', close: 'Close',
-  gap: s => `The sources say nothing about “${s}”.`, gapWhy: 'Ask before you judge this problem.', gapGo: 'See what to ask',
-  askTitle: 'What to ask next', askLead: 'Grouped by who can answer. Copy a group into a message.', copy: 'Copy questions', copied: 'Copied', copyFail: 'Could not copy. Use the question sheet.', nobody: 'No one named yet', internal: 'To fix in the map',
+  gap: s => `Nothing is linked as “${s}” yet.`, gapWhy: 'Ask before you judge this problem.', gapGo: 'See what to ask',
+  askTitle: 'What to ask next', askLead: 'Grouped by who can answer. Copy a group into a message.', copy: 'Copy questions', copied: 'Copied', copyFail: 'Could not copy. Use the question sheet.', noAsk: 'Nothing to ask right now.', nobody: 'No one named yet', internal: 'To fix in the map',
   hello: w => `[${D.title}] Questions for ${w}`, from: 'See where it comes from',
   differTitle: 'Same thing, different values', differLead: 'Places where documents disagree. Settle one value before you decide.', noDiffer: 'No conflicts recorded.', askTo: 'Ask',
   checked: 'Checks', mapOk: 'Every quote in the map was found word for word in the sources.', docOk: (n, d) => `${n} quotes in ${d} analysis documents were found in the sources.`, soft: (n, all) => `${n} of ${all} links have no sentence behind them. They are interpretation.`,
@@ -225,10 +230,10 @@ const T = EN ? {
   analysis: 'Analysis', list: 'Problems'
 } : {
   problem: '문제', ask: '물어볼 것', differ: '어긋난 값', map: '전체 지도', find: '항목 찾기', none: '비어 있음', noVerdict: '아직 분석하지 않음',
-  two: '문서마다 다름', evidence: '원문', noEvidence: '이 연결의 근거가 원문에 없습니다',
+  two: '문서마다 다름', evidence: '원문', noEvidence: '원문 문장 없이 해석으로 이음', lost: '원문에서 찾지 못한 인용', held: '맵 보류', file: '분석 파일 열기',
   what: '설명', here: '이 프로젝트에서', why: '왜 중요한가', known: '아는 것', missing: '모르는 것', next: '다음에 할 일', linked: '이어진 항목', close: '닫기',
-  gap: s => `자료 어디에도 ‘${s}’에 관한 내용이 없습니다.`, gapWhy: '이 문제를 판단하기 전에 먼저 물어보세요.', gapGo: '물어볼 것 보기',
-  askTitle: '다음에 물어볼 것', askLead: '답할 수 있는 사람별로 묶었습니다. 그대로 복사해 보낼 수 있습니다.', copy: '질문 복사', copied: '복사했습니다', copyFail: '복사하지 못했습니다. 질문지 파일을 쓰세요.', nobody: '물을 곳을 정하지 못함', internal: '맵에서 고칠 것',
+  gap: s => `이 문제에 이어진 ‘${s}’ 항목이 없습니다.`, gapWhy: '이 문제를 판단하기 전에 먼저 물어보세요.', gapGo: '물어볼 것 보기',
+  askTitle: '다음에 물어볼 것', askLead: '답할 수 있는 사람별로 묶었습니다. 그대로 복사해 보낼 수 있습니다.', copy: '질문 복사', copied: '복사했습니다', copyFail: '복사하지 못했습니다. 질문지 파일을 쓰세요.', noAsk: '지금은 물어볼 것이 없습니다.', nobody: '물을 곳을 정하지 못함', internal: '맵에서 고칠 것',
   hello: w => `[${D.title}] ${w} 확인 부탁드립니다`, from: '어디서 나온 질문인지 보기',
   differTitle: '문서마다 다르게 적힌 값', differLead: '어느 값이 맞는지 정한 뒤에 판단하세요.', noDiffer: '어긋난 값이 없습니다.', askTo: '물어볼 것',
   checked: '검사 결과', mapOk: '맵에 적은 인용은 모두 원문에 글자 그대로 있습니다.', docOk: (n, d) => `분석 문서 ${d}개의 인용 ${n}개도 원문에 있습니다.`, soft: (n, all) => `연결 ${all}개 가운데 ${n}개는 원문 문장 없이 해석으로 이었습니다.`,
@@ -248,11 +253,13 @@ const verdictName = v => v ? (EN ? VERDICT_EN[v] || v : v) : T.noVerdict;
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const byId = Object.fromEntries(D.entities.map(e => [e.id, e]));
+// 원형이 없는 객체. 주소에 constructor 같은 낱말이 와도 항목으로 오해하지 않음
+const table = pairs => Object.assign(Object.create(null), Object.fromEntries(pairs));
+const byId = table(D.entities.map(e => [e.id, e]));
 const importance = id => byId[id]?.importance || 0;
-const differs = {};
+const differs = table([]);
 for (const c of D.conflicts) for (const id of c.entityIds || []) (differs[id] ??= []).push(c);
-const docOf = Object.fromEntries(D.documents.filter(d => d.problemId).map(d => [d.problemId, d]));
+const docOf = table(D.documents.filter(d => d.problemId).map(d => [d.problemId, d]));
 const docErrors = d => d.missing.length + d.badTags.length + d.rules.length;
 const errors = D.checkErrors.length + D.documents.reduce((n, d) => n + docErrors(d), 0);
 // 분석한 문제부터, 그다음 중요한 순서
@@ -277,8 +284,10 @@ function go(next, replace) {
 }
 
 /* ---------- 원문 ---------- */
-/** 인용이 든 문단에서 인용만 밝게. 앞뒤 문단은 어둡게 곁들임 */
+/** 인용이 든 문단에서 인용만 밝게. 앞뒤 문단은 어둡게 곁들임. 원문에 없는 인용은 밝히지 않고 그렇다고 적음 */
 function source(x) {
+  const where = `${esc(fileName(x))}${x.page ? ` ${x.page}${EN ? '' : '쪽'}` : ''}`;
+  if (!x.found) return `<div class="source"><p class="now lost">${esc(x.quote)}</p><cite><span class="wrong">${T.lost}</span>${where ? `<br>${where}` : ''}</cite></div>`;
   const [before, text, after] = D.segments[x.segmentId] || [];
   const near = s => s ? `<p>${esc(s)}</p>` : '';
   let now = `<mark>${esc(x.quote)}</mark>`;
@@ -288,27 +297,27 @@ function source(x) {
     const hit = chars && text.match(new RegExp(chars));
     now = hit ? esc(text.slice(0, hit.index)) + `<mark>${esc(hit[0])}</mark>` + esc(text.slice(hit.index + hit[0].length)) : now;
   }
-  return `<div class="source">${near(before)}<p class="now">${now}</p>${near(after)}<cite>${esc(fileName(x.file || x.segmentId))}${x.page ? ` ${x.page}${EN ? '' : '쪽'}` : ''}</cite></div>`;
+  return `<div class="source">${near(before)}<p class="now">${now}</p>${near(after)}<cite>${where}</cite></div>`;
 }
-const fileName = f => f.split('/').pop().replace(/\.[a-z0-9]+$/i, '');
+const fileName = x => D.docs[x.doc] || x.doc || '';
 
 /* ---------- 고른 항목 ---------- */
 function itemHtml(id) {
   const close = `<button class="act close" type="button" data-close>${T.close}</button>`;
   if (id.startsWith('gap-')) {
     const slot = chains.find(c => c.problem.id === S.problem)?.slots.find(s => s.key === id.slice(4));
-    if (!slot) return '';
-    return `<div>${close}<h3>${T.gap(esc(slotName(slot)))}</h3><p class="lead" style="margin-top:8px">${T.gapWhy}</p><button class="act" type="button" data-view="ask">${T.gapGo}</button></div>`;
+    if (!slot || slot.nodes.length) return '';
+    return `<div>${close}<h3 tabindex="-1">${T.gap(esc(slotName(slot)))}</h3><p class="lead" style="margin-top:8px">${T.gapWhy}</p><button class="act" type="button" data-view="ask">${T.gapGo}</button></div>`;
   }
   const e = byId[id];
   const fact = (key, label) => e[key] ? `<dt>${label}</dt><dd>${esc(e[key])}</dd>` : '';
   const props = Object.entries(e.properties || {}).map(([k, v]) => `<div><dt>${esc(D.propNames?.[e.type]?.[k] && !EN ? D.propNames[e.type][k] : words(k))}</dt><dd>${esc(v)}</dd></div>`).join('');
   const link = (r, out) => { const o = byId[out ? r.toId : r.fromId];
-    return o ? `<li><button type="button" data-item="${esc(o.id)}"><b>${esc(o.title)}</b><span>${esc(EN ? words(r.type) : out ? r.ko : r.inverseKo)}. ${esc(r.why || '')}</span></button></li>` : ''; };
+    return o ? `<li><button type="button" data-item="${esc(o.id)}"><b>${esc(o.title)}</b><span>${esc(EN ? words(r.type) : out ? r.ko : r.inverseKo)}. ${esc(r.why || '')}${(r.evidence || []).some(x => x.found) ? '' : `<br>${T.noEvidence}`}</span></button></li>` : ''; };
   const links = D.relations.filter(r => r.fromId === id).map(r => link(r, true)).concat(D.relations.filter(r => r.toId === id).map(r => link(r, false))).join('');
-  const other = (differs[id] || []).map(c => `<dt>${T.two}</dt><dd>${esc(c.topic)}: ${c.claims.map(x => `${esc(x.value)} (${esc(fileName(x.file || x.segmentId))})`).join(', ')}</dd>`).join('');
+  const other = (differs[id] || []).map(c => `<dt>${T.two}</dt><dd>${esc(c.topic)}: ${c.claims.map(x => `${esc(x.value)} (${esc(fileName(x))})`).join(', ')}</dd>`).join('');
   return `<div>${close}<h3 tabindex="-1">${esc(e.title)}</h3><p class="kind">${esc(typeName(e))}${(e.aliases || []).length ? ', ' + esc(e.aliases.join(', ')) : ''}</p>${(e.evidence || []).map(source).join('')}</div>
-    <div class="facts"><dl>${other}${fact('definition', T.what)}${fact('summary', T.here)}${fact('whyItMatters', T.why)}${fact('whatWeKnow', T.known)}${fact('whatIsMissing', T.missing)}${fact('nextAction', T.next)}${props}</dl>
+    <div class="facts"><dl>${e.held.length ? `<dt>${T.held}</dt><dd>${esc(e.held.join(', '))}</dd>` : ''}${other}${fact('definition', T.what)}${fact('summary', T.here)}${fact('whyItMatters', T.why)}${fact('whatWeKnow', T.known)}${fact('whatIsMissing', T.missing)}${fact('nextAction', T.next)}${props}</dl>
     ${links ? `<div class="links"><p class="small">${T.linked}</p><ul>${links}</ul></div>` : ''}</div>`;
 }
 
@@ -319,20 +328,23 @@ function drawProblem() {
   if (!chain) { $('view').innerHTML = `<div class="page"><h2>${T.problem}</h2><p class="lead">${T.empty}</p></div>`; return; }
   const p = byId[S.problem], doc = docOf[S.problem];
   const first = chain.slots.flatMap(s => s.nodes)[0]?.id || S.problem;
-  const lit = S.item || first;
+  // 빈 자리 주소로 들어왔는데 그사이 채워졌으면 첫 항목을 보임
+  const lit = S.item && itemHtml(S.item) ? S.item : first;
   const near = new Set(D.relations.flatMap(r => r.fromId === lit ? [r.toId] : r.toId === lit ? [r.fromId] : []));
   const node = (id, e, extra) => `<li><button type="button" class="node ${extra}${id === lit ? ' on' : ''}${near.has(id) ? ' near' : ''}" data-item="${esc(id)}" aria-pressed="${id === lit}" style="--r:${8 + importance(id) * 1.4}">
       <span class="dot"></span>${e ? esc(e.title) : T.none}${e && differs[id] ? `<small>${T.two}</small>` : ''}</button></li>`;
   $('view').innerHTML = `<div class="problem">
     <ul class="list" aria-label="${T.list}">${chains.map(c => `<li><button type="button" data-problem="${esc(c.problem.id)}"${c === chain ? ' aria-current="true"' : ''}>${esc(c.problem.title)}<small>${esc(verdictName(docOf[c.problem.id]?.verdict))}</small></button></li>`).join('')}</ul>
     <div>
-      <div class="head"><h2>${esc(p.title)}</h2><p class="lead">${esc(p.summary || p.definition || '')}</p></div>
+      <div class="head"><h2 tabindex="-1">${esc(p.title)}</h2><p class="lead">${esc(p.summary || p.definition || '')}</p></div>
       <div class="chain" id="chain">${chain.slots.map((s, i) => `<div class="slot" style="--drop:${DROP[i % DROP.length]}"><h3>${esc(slotName(s))}</h3><ul>${
         s.nodes.map(n => node(n.id, byId[n.id], differs[n.id] ? 'two' : '')).join('') || (s.required ? node('gap-' + s.key, null, 'none') : '')}</ul></div>`).join('')}<svg aria-hidden="true"></svg></div>
-      <section id="item" aria-live="polite">${itemHtml(lit)}</section>
-      ${doc?.text ? `<section class="md" aria-label="${T.analysis}">${markdown(doc.text)}</section>` : ''}
+      <section id="item">${itemHtml(lit)}</section>
+      ${doc?.text ? `<section class="md" aria-label="${T.analysis}">${markdown(doc.text)}<p>${D.documents.filter(d => d.problemId === S.problem).map((d, i) => `<a class="act" href="${encodeURI(d.path)}">${T.file}${i ? ` ${i + 1}` : ''}</a>`).join(' ')}</p></section>` : ''}
     </div></div>`;
   $('item').dataset.id = lit;
+  // 가로로 넘기는 좁은 화면에서도 고른 문제가 보이게
+  $('view').querySelector('.list [aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
   requestAnimationFrame(drawLines);
 }
 /** 자리와 자리를 잇는 선. 관계가 있는 별끼리, 빈 별은 점선으로 */
@@ -363,7 +375,7 @@ function drawLines() {
   host.querySelector('svg').innerHTML = `<defs><mask id="clear" maskUnits="userSpaceOnUse" x="-20" y="-20" width="${box.width + 40}" height="${box.height + 40}"><rect x="-20" y="-20" width="${box.width + 40}" height="${box.height + 40}" fill="#fff"/>${holes}</mask></defs>
     <g mask="url(#clear)">${lines.sort((a, b) => a.includes('"on"') - b.includes('"on"')).join('')}</g>`;
 }
-/** 분석 글. 별자리로 이미 보인 「문제 정의 고리」 표와 제목은 뺌. 글자는 모두 막은 뒤 허용한 모양만 살림 */
+/** 분석 글. 별자리로 이미 보인 「문제 정의 고리」 표와 제목은 빼고 빈 자리만 남김. 글자는 모두 막은 뒤 허용한 모양만 살림 */
 function markdown(text) {
   const inline = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\s*\[(D\d+)(?:-S\d+)?\]/g, (_, d) => D.docs[d] ? ` <cite>${esc(D.docs[d])}</cite>` : '');
   let out = '', skip = false, open = 0, table = false;
@@ -373,6 +385,9 @@ function markdown(text) {
     const h = line.match(/^(#+) (.+)/);
     if (h) { shut(0); endTable(); skip = h[1].length === 1 || /^(문제 정의 고리|Problem (definition )?chain)/i.test(h[2]);
       if (!skip) out += `<h3>${inline(h[2])}</h3>`; if (h[1].length === 1) skip = false; continue; }
+    // 고리 표에서 별자리에 없는 말은 하나, 빈 자리를 누구에게 물을지뿐
+    const empty = skip && line.match(/^\|([^|]+)\|\s*((?:비어 있음|Empty)[^|]*)/i);
+    if (empty) out += `<p>${inline(empty[1].trim())}: ${inline(empty[2].trim())}</p>`;
     if (skip || !line.trim()) { if (!line.trim()) { shut(0); endTable(); } continue; }
     if (line.startsWith('|')) {
       const cells = line.trim().replace(/^\||\|$/g, '').split('|').map(c => c.trim());
@@ -396,20 +411,23 @@ const groups = (() => {
   const people = {};
   for (const q of D.asks) {
     const list = (people[q.who] ??= []);
-    const [title, body] = q.kind === 'gap' ? q.question.split(' — ') : ['', q.question];
-    const same = body && q.kind === 'gap' && list.find(x => x.body === body);
-    if (same) same.items.push({ id: q.id, title }); else list.push({ kind: q.kind, body: body || q.question, items: title ? [{ id: q.id, title }] : [{ id: q.id, title: q.about }] });
+    const body = q.body || q.question, same = q.kind === 'gap' && list.find(x => x.kind === 'gap' && x.body === body);
+    if (same) same.items.push({ id: q.id, title: q.about }); else list.push({ kind: q.kind, body, items: [{ id: q.id, title: q.about }] });
   }
   const rank = { conflict: 0, analysis: 1, gap: 2 };
   const all = Object.entries(people).map(([who, list]) => ({ who, list: list.sort((a, b) => rank[a.kind] - rank[b.kind]), last: who === D.nobody ? 1 : who === D.internal ? 2 : 0 }));
   return all.sort((a, b) => a.last - b.last || rank[a.list[0].kind] - rank[b.list[0].kind] || b.list.length - a.list.length);
 })();
-const askText = q => q.kind === 'gap' ? `${q.items.map(x => x.title).join(', ')}: ${q.body}` : q.body;
+/** 복사할 글. 받는 사람이 이 화면을 못 보므로 무엇에 관한 질문인지 앞에 붙임 */
+const askText = q => {
+  const c = q.kind === 'conflict' && D.conflicts.find(c => c.id === q.items[0].id);
+  return `${c ? `${c.topic} (${c.claims.map(x => x.value).join(' / ')})` : q.items.map(x => x.title).join(', ')}: ${q.body}`;
+};
 function drawAsk() {
-  $('view').innerHTML = `<div class="page"><h2>${T.askTitle}</h2><p class="lead">${T.askLead}</p>${groups.map((g, i) => `<section class="who">
+  $('view').innerHTML = `<div class="page"><h2 tabindex="-1">${T.askTitle}</h2><p class="lead">${groups.length ? T.askLead : T.noAsk}</p>${groups.map((g, i) => `<section class="who">
     <div><h3>${esc(g.last === 1 ? T.nobody : g.last === 2 ? T.internal : g.who)}</h3>${g.last ? '' : `<button class="act" type="button" data-copy="${i}">${T.copy}</button>`}</div>
     <ul>${g.list.map(q => { const items = q.items.filter(x => byId[x.id]);
-      return `<li><p>${esc(q.body)}</p><div class="names">${items.map(x => `<button class="act" type="button" data-item="${esc(x.id)}">${esc(x.title || byId[x.id].title)}</button>`).join('')}${q.kind === 'conflict' ? `<button class="act" type="button" data-view="differ">${T.from}</button>` : ''}</div></li>`; }).join('')}</ul></section>`).join('')}</div>`;
+      return `<li><p>${esc(q.body)}</p><div class="names">${items.map(x => `<button class="act" type="button" data-item="${esc(x.id)}">${esc(x.title || byId[x.id].title)}</button>`).join('')}${q.kind === 'conflict' ? `<button class="act" type="button" data-view="differ" data-at="${esc(q.items[0].id)}">${T.from}</button>` : ''}</div></li>`; }).join('')}</ul></section>`).join('')}</div>`;
 }
 async function copy(i, button) {
   const g = groups[i], text = [T.hello(g.who), '', ...g.list.map((q, n) => `${n + 1}. ${askText(q)}`)].join('\n');
@@ -428,8 +446,8 @@ function drawDiffer() {
   const soft = D.relations.filter(r => !(r.evidence || []).length).length, quotes = D.documents.reduce((n, d) => n + d.quotes, 0);
   const bad = D.checkErrors.map(e => `<li class="wrong">${esc(e)}</li>`).join('') + D.documents.filter(docErrors).map(d => `<li class="wrong">${T.docBad(esc(d.name))}<br>${
     [...d.missing.map(m => `${T.notFound}: ${m.quote}`), ...d.badTags.map(t => `${T.badTag}: ${t}`), ...d.rules].map(esc).join('<br>')}</li>`).join('');
-  $('view').innerHTML = `<div class="page"><h2>${T.differTitle}</h2><p class="lead">${D.conflicts.length ? T.differLead : T.noDiffer}</p>
-    ${D.conflicts.map(c => `<section class="differ"><h3>${esc(c.topic)}</h3><div class="claims">${c.claims.map(x => `<div><b>${esc(x.value)}</b>${source(x)}</div>`).join('')}</div>
+  $('view').innerHTML = `<div class="page"><h2 tabindex="-1">${T.differTitle}</h2><p class="lead">${D.conflicts.length ? T.differLead : T.noDiffer}</p>
+    ${D.conflicts.map(c => `<section class="differ" data-conflict="${esc(c.id)}"><h3 tabindex="-1">${esc(c.topic)}</h3><div class="claims">${c.claims.map(x => `<div><b>${esc(x.value)}</b>${source(x)}</div>`).join('')}</div>
       ${c.ask ? `<p class="ask"><span class="small">${T.askTo}</span><br>${esc(c.ask)}</p>` : ''}<div class="names">${(c.entityIds || []).filter(id => byId[id]).map(id => `<button class="act" type="button" data-item="${esc(id)}" style="margin-right:20px">${esc(byId[id].title)}</button>`).join('')}</div></section>`).join('')}
     <section class="checks"><h3>${T.checked}</h3><ul>${bad}${D.checkErrors.length ? '' : `<li>${T.mapOk}</li>`}${D.documents.length && !D.documents.some(docErrors) ? `<li>${T.docOk(quotes, D.documents.length)}</li>` : ''}
       <li>${T.soft(soft, D.relations.length)}</li>${D.warnings.map(w => `<li class="small">${esc(w)}</li>`).join('')}</ul></section></div>`;
@@ -464,9 +482,9 @@ function settle() {
 function drawMap() {
   if (!sky && D.entities.length) settle();
   const near = new Set(S.item ? D.relations.flatMap(r => r.fromId === S.item ? [r.toId] : r.toId === S.item ? [r.fromId] : []) : []);
-  $('view').innerHTML = `<div class="page"><h2>${T.mapTitle}</h2><p class="lead">${T.mapLead}</p>${sky ? `<div class="sky"><svg id="sky" role="group" aria-label="${T.mapTitle}"></svg>
+  $('view').innerHTML = `<div class="page"><h2 tabindex="-1">${T.mapTitle}</h2><p class="lead">${T.mapLead}</p>${sky ? `<div class="sky"><svg id="sky" role="group" aria-label="${T.mapTitle}"></svg>
       <div class="zoom"><button class="act" type="button" data-zoom="0.8">${T.bigger}</button><button class="act" type="button" data-zoom="1.25">${T.smaller}</button><button class="act" type="button" data-zoom="0">${T.reset}</button></div></div>` : ''}
-    <div class="layers" aria-label="${T.byLayer}">${D.layers.map(l => { const items = D.entities.filter(e => e.layer === l.id).sort((a, b) => importance(b.id) - importance(a.id));
+    <div class="layers" role="group" aria-label="${T.byLayer}">${D.layers.map(l => { const items = D.entities.filter(e => e.layer === l.id).sort((a, b) => importance(b.id) - importance(a.id));
       return items.length ? `<section><h3>${esc(layerName(l))}</h3>${items.map(e => `<button type="button" data-item="${esc(e.id)}"${e.id === S.item ? ' aria-current="true"' : ''}>${esc(e.title)}</button>`).join('')}</section>` : ''; }).join('')}</div></div>`;
   if (!sky) return;
   const { pos } = sky;
@@ -483,10 +501,12 @@ function frame() {
   const b = sky.box, k = Math.max(b.w / svg.clientWidth, b.h / svg.clientHeight);
   svg.setAttribute('viewBox', `${b.x} ${b.y} ${b.w} ${b.h}`); svg.style.setProperty('--k', k);
   const taken = [...svg.querySelectorAll('.layer')].map(t => { const y = +t.getAttribute('y'); return [sky.left, y - 14 * k, sky.left + 130 * k, y + 5 * k]; });
+  // 이름이 다른 별을 덮지 않게 별 자리도 미리 차지해 둠
+  for (const { id } of D.entities) { const p = sky.pos[id], r = 4 + importance(id) * 1.3 + 2 * k; taken.push([p.x - r, p.y - r, p.x + r, p.y + r]); }
   for (const g of [...svg.querySelectorAll('g')].sort((x, y) => x.classList.contains('dim') - y.classList.contains('dim') || y.classList.contains('on') - x.classList.contains('on') || importance(y.dataset.item) - importance(x.dataset.item))) {
     const t = g.querySelector('text'), p = sky.pos[g.dataset.item], w = (t.textContent.length * 13.4 + 10) * k / 2, r = +t.dataset.r;
     // 이름은 별 아래에 놓고, 자리가 없으면 위에 놓음
-    const spot = [p.y + r + 18 * k, p.y - r - 9 * k].map(y => ({ y, box: [p.x - w, y - 14 * k, p.x + w, y + 5 * k] })).find(({ box }) => !taken.some(o => box[0] < o[2] && box[2] > o[0] && box[1] < o[3] && box[3] > o[1]));
+    const spot = [p.y + r + 20 * k, p.y - r - 9 * k].map(y => ({ y, box: [p.x - w, y - 14 * k, p.x + w, y + 5 * k] })).find(({ box }) => !taken.some(o => box[0] < o[2] && box[2] > o[0] && box[1] < o[3] && box[3] > o[1]));
     t.style.display = spot ? '' : 'none';
     if (spot) { t.setAttribute('y', spot.y); taken.push(spot.box); }
   }
@@ -504,7 +524,13 @@ addEventListener('pointermove', ev => { if (!drag || ev.pointerId !== drag.id) r
   const k = Math.max(sky.box.w / drag.svg.clientWidth, sky.box.h / drag.svg.clientHeight), dx = ev.clientX - drag.x, dy = ev.clientY - drag.y;
   if (Math.hypot(dx, dy) > 5) moved = true;
   if (moved) { sky.box.x = drag.bx - dx * k; sky.box.y = drag.by - dy * k; frame(); } });
-for (const end of ['pointerup', 'pointercancel']) addEventListener(end, () => { drag = null; });
+// 끈 뒤에 따라오는 click 하나만 무시하고 바로 되돌림
+for (const end of ['pointerup', 'pointercancel']) addEventListener(end, () => { drag = null; setTimeout(() => { moved = false; }); });
+/** 누른 곳에서 가장 가까운 별. 별끼리 가까우면 맨 위에 그린 별이 눌리는 것을 막음. 손에 닿는 거리(22) 밖이면 없음 */
+function starAt(svg, x, y) {
+  const p = new DOMPoint(x, y).matrixTransform(svg.getScreenCTM().inverse());
+  return D.entities.map(e => [Math.hypot(sky.pos[e.id].x - p.x, sky.pos[e.id].y - p.y), e.id]).filter(([d]) => d <= 22).sort((a, b) => a[0] - b[0])[0]?.[1];
+}
 // 그냥 굴리면 화면이 내려가고, Ctrl이나 ⌘를 누른 채 굴리면 지도가 커짐
 $('view').addEventListener('wheel', ev => { const svg = ev.target.closest('#sky'); if (!svg || !(ev.ctrlKey || ev.metaKey)) return; ev.preventDefault();
   const p = new DOMPoint(ev.clientX, ev.clientY).matrixTransform(svg.getScreenCTM().inverse()); zoom(Math.exp(ev.deltaY * .004), p.x, p.y); }, { passive: false });
@@ -515,20 +541,23 @@ function drawFind(q) {
   const found = D.entities.map(e => { const line = [e.definition, e.summary, ...(e.evidence || []).map(x => x.quote)].find(s => flat(s).includes(key));
     const score = flat(e.title).includes(key) || (e.aliases || []).some(a => flat(a).includes(key)) ? 2 : line ? 1 : 0; return { e, score, line: line || e.definition || '' }; })
     .filter(x => x.score).sort((a, b) => b.score - a.score || importance(b.e.id) - importance(a.e.id));
-  $('view').innerHTML = `<div class="page"><h2>${T.results(found.length)}</h2><div class="found">${found.map(({ e, line }) => `<button type="button" data-item="${esc(e.id)}">${esc(e.title)}<span>${esc(line)}</span></button>`).join('')}</div></div>`;
+  $('view').innerHTML = `<div class="page"><h2 tabindex="-1">${T.results(found.length)}</h2><div class="found">${found.map(({ e, line }) => `<button type="button" data-item="${esc(e.id)}">${esc(e.title)}<span>${esc(line)}</span></button>`).join('')}</div></div>`;
   $('live').textContent = T.results(found.length);
 }
 
 /* ---------- 그리기와 조작 ---------- */
 function draw(stay) {
   const y = scrollY, q = $('q').value.trim();
+  const inNav = document.activeElement?.closest?.('#nav');
   $('nav').innerHTML = VIEWS.map(v => { const n = { problem: chains.length, ask: groups.filter(g => g.last < 2).reduce((s, g) => s + g.list.length, 0), differ: D.conflicts.length }[v];
     return `<a href="${href({ view: v, problem: S.problem })}"${v === S.view && !q ? ' aria-current="page"' : ''}>${T[v]}${n === undefined ? '' : ` <span>${n}</span>`}</a>`; }).join('');
   // 문제 화면은 아래에, 다른 화면과 좁은 화면은 옆(아래)에서 열림. 자리를 먼저 비우고 그려야 지도 크기가 맞음
-  const narrow = matchMedia('(max-width:860px)').matches, side = !!S.item && !q && (S.view !== 'problem' || narrow);
+  if (inNav) $('nav').querySelector('[aria-current]')?.focus();
+  const narrow = matchMedia('(max-width:860px)').matches, side = !!S.item && !q && !!itemHtml(S.item) && (S.view !== 'problem' || narrow);
   document.body.classList.toggle('side', side);
   if (q) drawFind(q); else ({ problem: drawProblem, ask: drawAsk, differ: drawDiffer, map: drawMap })[S.view]();
-  if (side && S.view !== 'problem') $('view').insertAdjacentHTML('beforeend', `<section id="item" aria-live="polite">${itemHtml(S.item)}</section>`);
+  if (side && S.view !== 'problem') $('view').insertAdjacentHTML('beforeend', `<section id="item">${itemHtml(S.item)}</section>`);
+  if (side) { $('item').setAttribute('role', 'region'); $('item').setAttribute('aria-label', $('item').querySelector('h3').textContent); }
   scrollTo(0, stay ? y : 0);
 }
 document.addEventListener('click', ev => {
@@ -538,26 +567,41 @@ document.addEventListener('click', ev => {
   if (d.copy !== undefined) return void copy(+d.copy, t);
   if (d.zoom !== undefined) return zoom(+d.zoom);
   if (d.close !== undefined) return shut();
-  if (d.view) return go({ view: d.view });
-  if (d.problem) return go({ view: 'problem', problem: d.problem });
-  open(d.item, t);
+  if (d.view) { go({ view: d.view }); return focusOn(`[data-conflict="${CSS.escape(d.at || '')}"] h3`) || focusOn('h2'); }
+  if (d.problem) { go({ view: 'problem', problem: d.problem }); return focusOn('.list [aria-current]', true); }
+  const svg = t.closest('#sky');
+  open(svg && starAt(svg, ev.clientX, ev.clientY) || d.item, t);
 });
+/** 다시 그린 화면에서 초점 옮기기. 찾았으면 true. still이면 화면은 그대로 둠 */
+function focusOn(selector, still) {
+  const el = $('view').querySelector(selector); if (!el) return false;
+  el.focus({ preventScroll: true });
+  if (!still && el.tagName === 'H3') scrollBy({ top: el.getBoundingClientRect().top - 90 });
+  return true;
+}
+/** 같은 항목을 가리키는 것이 여러 개라 몇 번째를 눌렀는지 기억. 창을 닫으면 그 자리로 돌아감 */
+let from = 0;
+const same = id => [...document.querySelectorAll(`#view [data-item="${CSS.escape(id)}"]`)].filter(el => !el.closest('#item'));
 /** 항목 열기. 문제 화면에서 별자리 밖 항목을 고르면 그 항목이 든 문제나 전체 지도로 옮김 */
-function open(id, from) {
-  const inside = c => id === 'gap' || c.problem.id === id || c.slots.some(s => s.nodes.some(n => n.id === id));
-  if (byId[id]?.type === 'Problem' && S.view !== 'map' && chains.some(c => c.problem.id === id)) return go({ view: 'problem', problem: id });
+function open(id, el) {
+  const inside = c => c.problem.id === id || c.slots.some(s => s.nodes.some(n => n.id === id));
   const found = $('q').value.trim(), here = chains.find(c => c.problem.id === S.problem);
-  if (!found && S.view !== 'problem') return go({ item: id === S.item && from.closest('.sky') ? null : id }, true), refocus(id);
-  if (id.startsWith('gap-') || here && inside(here)) return go({ view: 'problem', item: id }, !found), refocus(id);
+  from = found ? 0 : Math.max(0, same(id).indexOf(el.closest('[data-item]')));
+  if (byId[id]?.type === 'Problem' && S.view !== 'map' && chains.some(c => c.problem.id === id)) { go({ view: 'problem', problem: id }); return focusOn('h2'); }
+  if (!found && S.view !== 'problem') { go({ item: id === S.item && el.closest('.sky') ? null : id }, true); return refocus(id); }
+  if (id.startsWith('gap-') || here && inside(here)) { go({ view: 'problem', item: id }, !found); return refocus(id); }
   const other = chains.find(inside);
   go(other ? { view: 'problem', problem: other.problem.id, item: id } : { view: 'map', item: id });
+  refocus(id);
 }
-/** 다시 그린 뒤 키보드 초점을 누르던 자리로 */
+/** 다시 그린 뒤 키보드 초점. 옆(아래)에 창이 열렸으면 창 제목으로, 아니면 누른 자리로 */
 function refocus(id) {
-  const el = document.querySelector(`#view [data-item="${CSS.escape(id)}"]`); if (!el) return;
-  el.focus({ preventScroll: true });
-  // 좁은 화면에서는 아래에서 올라온 창이 고른 항목을 가리지 않게 위로 올림
-  if (document.body.classList.contains('side') && innerWidth <= 860) scrollBy({ top: el.getBoundingClientRect().top - 90 });
+  const el = same(id)[from] || same(id)[0], side = document.body.classList.contains('side');
+  // 아래에서 올라온 창이 고른 항목을 가리지 않게 위로 올림
+  if (el && side && innerWidth <= 1080) scrollBy({ top: el.getBoundingClientRect().top - 90 });
+  if (side) return $('item').querySelector('h3').focus({ preventScroll: true });
+  el?.focus({ preventScroll: true });
+  if (S.item && byId[S.item]) $('live').textContent = byId[S.item].title;
 }
 function shut() { const id = S.item; go({ item: null }, true); if (id) refocus(id); }
 addEventListener('keydown', ev => {
@@ -567,12 +611,20 @@ addEventListener('keydown', ev => {
 });
 $('q').placeholder = T.find; $('q').setAttribute('aria-label', T.find);
 $('q').addEventListener('input', () => draw());
-addEventListener('popstate', () => { read(); $('q').value = ''; draw(); });
+/** 주소로 화면 열기. 고른 항목이 화면 밖이면 보이는 데까지, 좁은 화면에서는 창에 가리지 않는 자리까지 올림 */
+function show() {
+  read(); $('q').value = ''; draw(); from = 0;
+  const el = S.item && document.body.classList.contains('side') && same(S.item)[0];
+  if (!el) return;
+  if (innerWidth <= 1080) scrollBy({ top: el.getBoundingClientRect().top - 90 }); else el.scrollIntoView({ block: 'nearest' });
+}
+addEventListener('popstate', show);
 let wide = innerWidth;
-addEventListener('resize', () => { if (innerWidth === wide) return; wide = innerWidth; drawLines(); frame(); });
+addEventListener('resize', () => { if (innerWidth === wide) return; wide = innerWidth; draw(true); });
 document.fonts?.ready.then(drawLines);
 $('foot').innerHTML = `<p${errors ? ' class="wrong"' : ''}>${errors ? T.footBad(errors) : T.footOk}</p>` + [D.files.summary, D.files.sheet].map(f => `<a class="act" href="${encodeURI(f)}">${esc(f)}</a>`).join('');
-read(); draw();
+$('brief').textContent = D.brief;
+show();
 </script>
 </body>
 </html>

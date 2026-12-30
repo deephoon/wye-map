@@ -16,12 +16,16 @@ import html
 import json
 import re
 import sys
+import zipfile
+from collections import Counter
+from datetime import datetime
 from pathlib import Path
+from xml.etree import ElementTree
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from analyze import assemble_chain  # noqa: E402
-from check import load_segments  # noqa: E402
+from check import load_segments, real_evidence  # noqa: E402
 from profiles import load as load_profile  # noqa: E402
 from verify import FOLDERS, verify_file  # noqa: E402
 import xlsx  # noqa: E402
@@ -43,6 +47,24 @@ def load(wye: Path) -> dict:
         row = json.loads(line)
         pages[row["id"]] = row.get("page")
         rows.append(row)
+    segments = load_segments(wye)
+    lost = 0
+
+    def located(items: list) -> list:
+        """인용에 파일 이름 · 쪽 · 원문에 있는지(found) 붙이기.
+
+        found는 check.json을 믿지 않고 다시 대조함. 검사 뒤에 맵을 고쳤거나 못 고친 오류가 남아 있을 수 있음.
+        """
+        nonlocal lost
+        out = []
+        for item in items or []:
+            found = not real_evidence([item], segments)[1]
+            lost += not found
+            seg = item.get("segmentId") or ""
+            out.append({**item, "doc": (seg or str(item.get("doc") or "")).split("-")[0], "page": pages.get(seg), "found": found})
+            out[-1]["file"] = doc_path.get(out[-1]["doc"], "")
+        return out
+
     held = checked.get("held", {})
     asked: dict[str, int] = {}
     for q in checked.get("questions", []):
@@ -52,29 +74,19 @@ def load(wye: Path) -> dict:
     entities = []
     for e in data.get("entities", []):
         type_def = onto["entity_types"].get(e["type"], {})
-        evidence = [{**item, "file": doc_path.get(item.get("segmentId", "").split("-")[0], ""),
-                     "page": pages.get(item.get("segmentId"))} for item in e.get("evidence", [])]
-        entities.append({**e, "evidence": evidence, "typeKo": type_def.get("ko", e["type"]),
+        entities.append({**e, "evidence": located(e.get("evidence")), "typeKo": type_def.get("ko", e["type"]),
                          "layer": type_def.get("layer", "SCOPE"), "held": held.get(e["id"], []),
                          "questions": asked.get(e["id"], 0)})
     relations = []
     for r in data.get("relations", []):
         rule = onto["relation_types"].get(r["type"], {})
-        evidence = [{**item, "file": doc_path.get(item.get("segmentId", "").split("-")[0], ""),
-                     "page": pages.get(item.get("segmentId"))} for item in r.get("evidence", [])]
-        relations.append({**r, "evidence": evidence, "ko": rule.get("ko", r["type"]),
+        relations.append({**r, "evidence": located(r.get("evidence")), "ko": rule.get("ko", r["type"]),
                           "inverseKo": rule.get("inverse_ko", r["type"]), "verbKo": rule.get("verb_ko", "")})
-    def located(items: list) -> list:
-        """인용에 파일 이름·쪽 붙이기."""
-        return [{**item, "file": doc_path.get(str(item.get("segmentId", "")).split("-")[0], ""),
-                 "page": pages.get(item.get("segmentId"))} for item in items or []]
-
     profile = load_profile(wye)
     by_id = {e["id"]: e for e in data.get("entities", [])}
     chains = [c for c in (assemble_chain(by_id, data.get("relations", []), onto["problem_chain"], i) for i in by_id) if c]
     conflicts = [{**c, "claims": located(c.get("claims"))} for c in data.get("conflicts", [])]
     # 결과 문서 검사는 화면을 만들 때마다 새로 함(verify.json이 낡았을 수 있음)
-    segments = load_segments(wye)
     out = wye.parent / "Wye"
     documents = []
     for folder in FOLDERS:
@@ -83,16 +95,25 @@ def load(wye: Path) -> dict:
             documents.append({**result, "path": f"{folder}/{path.name}", "name": path.stem, "text": path.read_text(encoding="utf-8")})
     quoted = {item.get("segmentId") for owner in (*entities, *relations) for item in owner["evidence"]}
     quoted |= {item.get("segmentId") for c in conflicts for item in c["claims"]}
+    errors = checked.get("errors", [])
+    if lost and not errors:
+        errors = [f"맵을 고친 뒤 검사를 다시 하지 않음 — 원문에 없는 인용 {lost}개. check.py부터 다시 돌리기"]
     return {"brief": data.get("brief", ""), "title": data.get("title") or wye.parent.name,
             "verdictTitle": profile["analysis"]["verdictTitle"],
             "language": profile.get("language") if profile.get("language") in TEXT else "ko",
             "chains": chains, "conflicts": conflicts, "documents": documents,
-            "segments": around(rows, quoted), "docs": {doc: Path(rel).stem for doc, rel in doc_path.items()},
+            "segments": around(rows, quoted), "docs": doc_names(doc_path),
             "propNames": {name: {p["id"]: p["ko"] for p in kind.get("properties", [])} for name, kind in onto["entity_types"].items()},
-            "checkErrors": checked.get("errors", []), "warnings": checked.get("warnings", []),
+            "checkErrors": errors, "warnings": checked.get("warnings", []),
             "layers": layers, "entities": entities, "relations": relations,
-            "questions": checked.get("questions", []), "ok": checked.get("ok", False),
-            "errors": len(checked.get("errors", []))}
+            "questions": checked.get("questions", []), "ok": checked.get("ok", False) and not errors,
+            "errors": len(errors)}
+
+
+def doc_names(doc_path: dict[str, str]) -> dict[str, str]:
+    """문서 번호 → 화면에 쓸 이름. 확장자를 빼고, 그래서 이름이 겹치면 폴더와 확장자까지 붙임."""
+    same = Counter(Path(rel).stem for rel in doc_path.values())
+    return {doc: Path(rel).stem if same[Path(rel).stem] == 1 else "/".join(Path(rel).parts[-2:]) for doc, rel in doc_path.items()}
 
 
 def around(rows: list[dict], wanted: set) -> dict[str, list[str]]:
@@ -115,16 +136,17 @@ def around(rows: list[dict], wanted: set) -> dict[str, list[str]]:
 def cite(item: dict) -> str:
     """근거 한 줄: 인용 — 파일 p.N."""
     where = item.get("file", "") + (f" p.{item['page']}" if item.get("page") else "")
-    return f"> {item.get('quote', '').strip()}  \n> — `{where or item.get('segmentId', '')}`"
+    lost = "" if item.get("found", True) else " (원문에서 찾지 못한 인용)"
+    return f"> {str(item.get('quote') or '').strip()}  \n> — `{where or item.get('segmentId') or item.get('doc') or ''}`{lost}"
 
 
 def wiki(bundle: dict, out: Path) -> int:
     """위키 Markdown 쓰기. 쓴 쪽 수를 돌려줌."""
     out.mkdir(exist_ok=True)
-    # 지난번에 만든 쪽만 지움(index.md, 1-goal.md 꼴). 사람이 넣은 문서는 그대로 둠
-    for old in out.glob("*.md"):
-        if re.fullmatch(r"index\.md|\d-[a-z_]+\.md", old.name):
-            old.unlink()
+    # 지난번에 만든 쪽만 지움. 사람이 넣은 문서는 그대로 둠
+    page_name = lambda no, layer: f"{no}-{layer['id'].lower()}.md"
+    for name in ("index.md", *(page_name(no, layer) for no, layer in enumerate(bundle["layers"], start=1))):
+        (out / name).unlink(missing_ok=True)
     by_id = {e["id"]: e for e in bundle["entities"]}
     index = [f"# {bundle['title']}", "", bundle["brief"], "",
              f"항목 {len(bundle['entities'])} · 관계 {len(bundle['relations'])} · "
@@ -133,7 +155,7 @@ def wiki(bundle: dict, out: Path) -> int:
     written = 1
     for no, layer in enumerate(bundle["layers"], start=1):
         members = [e for e in bundle["entities"] if e["layer"] == layer["id"]]
-        name = f"{no}-{layer['id'].lower()}.md"
+        name = page_name(no, layer)
         if not members:
             index.append(f"- {layer['ko']} — 아직 없음 · {layer['definition']}")
             continue
@@ -176,6 +198,7 @@ TEXT = {
            "srcAnalysis": "analysis", "tbd": "TBD", "sheetAsk": "Questions", "sheetInternal": "Internal checks",
            "header": ["No", "Ask", "Question", "Source", "Related item", "Answer (please fill)", "Owner", "Due", "wye-id"]},
 }
+WHO_EN = {"고객 IT": "Client IT", "고객 현장": "Client site"}
 VERDICT_EN = {"가능": "Feasible", "조건부 가능": "Conditionally feasible", "지금은 불가": "Not feasible now"}
 LABELS = {"다음 확인": ("다음 확인", "Next checks", "Next check"), "조건": ("조건", "Conditions", "Condition")}
 
@@ -219,8 +242,13 @@ def question_rows(bundle: dict, out: Path) -> list[dict]:
     """질문지 행: 맵 빈 자리 질문 + 불일치 물을 것 + 분석 한 장 다음 확인. 물을 곳 순으로."""
     t = TEXT[bundle["language"]]
     by_id = {e["id"]: e for e in bundle["entities"]}
-    rows = [{"who": q["askWho"] or "미정", "question": q["text"], "source": t["srcGap"], "about": by_id.get(q["entityId"], {}).get("title", ""),
-             "id": q["entityId"], "kind": "gap"} for q in bundle["questions"]]
+    rows = []
+    for q in bundle["questions"]:
+        title = by_id.get(q["entityId"], {}).get("title", "")
+        who = WHO_EN.get(q["askWho"], q["askWho"]) if bundle["language"] == "en" else q["askWho"]
+        # body는 제목을 뗀 질문. 화면에서 같은 질문끼리 묶을 때 씀. 제목에 줄표가 있어도 되게 앞에서부터 뗌
+        rows.append({"who": who or "미정", "question": q["text"], "body": q["text"].removeprefix(f"{title} — "),
+                     "source": t["srcGap"], "about": title, "id": q["entityId"], "kind": "gap"})
     for c in bundle["conflicts"]:
         if c.get("ask"):
             who, question = who_of(c["ask"])
@@ -264,7 +292,7 @@ def summary(bundle: dict, out: Path, rows: list[dict]) -> None:
     if bundle["conflicts"]:
         lines += [t["tableHead"], "|---|---|---|"]
         for c in bundle["conflicts"]:
-            values = " / ".join(f"{x['value']} [{str(x['segmentId']).split('-')[0]}]" for x in c["claims"])
+            values = " / ".join(f"{x['value']} [{x['doc'] or '?'}]" for x in c["claims"])
             lines.append(f"| {c['topic']} | {values} | {c.get('ask', '')} |")
     else:
         lines.append(t["none"])
@@ -280,8 +308,26 @@ def summary(bundle: dict, out: Path, rows: list[dict]) -> None:
     (out / t["summary"]).write_text("\n".join(lines), encoding="utf-8")
 
 
-def question_sheet(rows: list[dict], out: Path, language: str = "ko") -> None:
-    """질문지(질문지.xlsx / Questions.xlsx): 첫 시트는 고객·담당에게 물을 것(출처별 색, 숨은 id 열), 둘째 시트는 내부 점검."""
+def answered(path: Path) -> bool:
+    """질문지에 사람이 답 · 담당 · 기한(F~H열)을 하나라도 적었는지. 읽지 못하는 파일은 적은 것으로 봄(지우지 않으려고)."""
+    try:
+        with zipfile.ZipFile(path) as z:
+            for name in z.namelist():
+                if not name.startswith("xl/worksheets/sheet"):
+                    continue
+                for cell in ElementTree.fromstring(z.read(name)).iter("{http://schemas.openxmlformats.org/spreadsheetml/2006/main}c"):
+                    if re.fullmatch(r"[FGH](?!1$)\d+", cell.get("r", "")) and "".join(cell.itertext()).strip():
+                        return True
+    except (zipfile.BadZipFile, ElementTree.ParseError):
+        return True
+    return False
+
+
+def question_sheet(rows: list[dict], out: Path, language: str = "ko") -> Path | None:
+    """질문지(질문지.xlsx / Questions.xlsx): 첫 시트는 고객·담당에게 물을 것(출처별 색, 숨은 id 열), 둘째 시트는 내부 점검.
+
+    답을 적은 질문지가 이미 있으면 덮지 않고 이름을 바꿔 남김. 남긴 파일 경로를 돌려줌.
+    """
     t = TEXT[language]
     fill = lambda src: "warn" if src.startswith(t["srcConflict"]) else "info" if src.startswith(t["srcAnalysis"]) else None
     ask = [r for r in rows if r["who"] != INTERNAL]
@@ -289,7 +335,12 @@ def question_sheet(rows: list[dict], out: Path, language: str = "ko") -> None:
     sheet = lambda name, items: {"name": name, "header": t["header"], "fills": [fill(r["source"]) for r in items],
                                  "rows": [[i + 1, r["who"], r["question"], r["source"], r["about"], "", "", "", r["id"]] for i, r in enumerate(items)],
                                  "widths": [6, 18, 60, 26, 22, 44, 12, 12, 8], "hidden": [8]}
-    xlsx.write(out / t["sheet"], [sheet(t["sheetAsk"], ask)] + ([sheet(t["sheetInternal"], internal)] if internal else []))
+    target, kept = out / t["sheet"], None
+    if target.exists() and answered(target):
+        kept = target.with_name(f"{target.stem} {datetime.fromtimestamp(target.stat().st_mtime):%Y%m%d-%H%M%S}{target.suffix}")
+        target.replace(kept)
+    xlsx.write(target, [sheet(t["sheetAsk"], ask)] + ([sheet(t["sheetInternal"], internal)] if internal else []))
+    return kept
 
 
 def main() -> int:
@@ -314,7 +365,9 @@ def main() -> int:
     (out / "맵.html").write_text(page, encoding="utf-8")
     pages = wiki(bundle, out / "위키")
     summary(bundle, out, rows)
-    question_sheet(rows, out, bundle["language"])
+    kept = question_sheet(rows, out, bundle["language"])
+    if kept:
+        print(f"알림 답을 적은 질문지를 {kept.name}(으)로 남김 — 분석에 쓰려면 자료 폴더로 옮기기")
     state = "" if bundle["ok"] else f" (검사 오류 {bundle['errors']}건 남음)"
     print(f"맵 {out / '맵.html'} · 요약 {out / bundle['files']['summary']} · 질문지 {out / bundle['files']['sheet']}({len(rows)}개) · 위키 {pages}쪽{state}")
     return 0
