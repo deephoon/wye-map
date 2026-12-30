@@ -32,7 +32,7 @@ python3 SKILL/scripts/profiles.py .wye --init manufacturing-ai  # 프로필 지�
 
 | 키 | 무엇 | 어디에 쓰임 |
 |---|---|---|
-| `language` | 결과 언어(`ko`/`en`). 인용은 늘 원문 그대로. `en`이면 분석 한 장 표시어·폴더(`Wye/Analysis/`)와 요약·질문지(`Summary.md`·`Questions.xlsx`)가 영어. 맵 화면 틀은 한국어 | 맵 내용·분석 한 장·요약·질문지 |
+| `language` | 결과 언어(`ko`/`en`). 인용은 늘 원문 그대로. `en`이면 분석 한 장 표시어·폴더(`Wye/Analysis/`)와 요약·질문지(`Summary.md`·`Questions.xlsx`)가 영어. 맵 화면 틀도 영어로 바뀌지만, 빈 자리 질문 문장은 한국어로 나옴 | 맵 내용·분석 한 장·요약·질문지 |
 | `triage.core` | 이름에 들면 핵심 문서 | `convert.py --plan` |
 | `triage.admin` | 이름에 들면 행정·양식으로 제외(`triage.strong`이 같이 들면 핵심 유지) | `convert.py --plan` |
 | `triage.oldFolders` / `asideFolders` / `raw` | 예전 판 폴더 / 범위 밖·참고 폴더 / 녹취 원문 | `convert.py --plan` |

@@ -17,6 +17,9 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+from profiles import load as load_profile  # noqa: E402
+
 ONTOLOGY = HERE.parent / "data" / "ontology.json"
 DEFAULT_CAPS = {"maxEntities": 60, "maxGoals": 6, "maxQuestions": 15, "maxTitle": 30, "maxConflicts": 10}
 GOAL_DISCONNECTED = "GOAL_DISCONNECTED"
@@ -269,6 +272,9 @@ def check(wye: Path) -> tuple[list[str], dict]:
                  and r.get("type") in onto["relation_types"]]
     held = gate(entities, valid_rel, onto, caps["maxGoals"])
     gaps = structural_gaps(entities, valid_rel, onto)
+    if load_profile(wye)["name"] != "manufacturing-ai":
+        # 설비 · 호기를 묻는 질문은 제조 프로젝트에만 뜻이 있음
+        gaps = [g for g in gaps if g["ruleId"] != "manufacturing.process_without_asset"]
     weight = {e["id"]: e.get("importance", 0) for e in entities}
     gaps.sort(key=lambda g: -weight.get(g["entityId"], 0))
     questions = [{"text": g["text"], "action": g["action"], "askWho": g["askWho"], "entityId": g["entityId"]}
